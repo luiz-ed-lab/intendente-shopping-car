@@ -2542,7 +2542,7 @@ function editorPub(p){
      <label class="cp ed-txt"><span>Texto</span><textarea id="pTexto" rows="2" oninput="crescerTexto(this)">${esc(p?p.texto||'':'')}</textarea></label>
     </div>
     <div class="ed-lado">
-     <div class="cp"><span>Fotos e vídeos</span><div class="ed-fotos" id="pFotos" data-ordem="moverFotoPub"></div><input type="file" id="pFoto" accept="image/*,video/*,.mov,.mp4,.m4v,.webm" multiple hidden data-midia data-fotos="Solte as fotos e os vídeos da publicação aqui" onchange="lerFotosPub(this)"></div>
+     <div class="cp"><span>Mídias</span><div class="ed-fotos" id="pFotos" data-ordem="moverFotoPub"></div><input type="file" id="pFoto" accept="image/*,video/*,.mov,.mp4,.m4v,.webm" multiple hidden data-midia data-fotos="Solte as fotos e os vídeos da publicação aqui" onchange="lerFotosPub(this)"></div>
      <div class="ed-prev"><span>Como aparece no site</span><div id="pPrev"></div></div>
     </div>
    </div>
@@ -2589,7 +2589,7 @@ function pintarFotosPub(){
   b.innerHTML=pubFotos.map((f,i)=>{
     const vid=f.video||f.arquivo?capaVideo(f.video||{dur:f.dur},f.capa||(f.video&&VIDEO_LOCAL[f.video.id])):'',nome=vid?'Vídeo':'Foto';
     return `<div class="ed-f${i?'':' capa'}${vid?' vid':''}" data-i="${i}"${vid?'':` style="background-image:url('${esc(srcFotoPub(f))}')"`}${i?` role="button" tabindex="0" title="Fazer a capa" aria-label="${nome} ${i+1}: fazer a capa" onclick="capaPub(${i})" onkeydown="if(event.key==='Enter')capaPub(${i})"`:''}>${vid}${i?'':'<em>Capa</em>'}<button type="button" class="x" data-x aria-label="Tirar ${vid?'o vídeo':'a foto'}" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`;}).join('')
-    +(pubFotos.length<MAX_FOTOS_PUB?`<label class="ed-mais" for="pFoto">${sv(IC.midia)}<span>${pubFotos.length?'Adicionar':'Escolher fotos e vídeos'}</span></label>`:'');
+    +(pubFotos.length<MAX_FOTOS_PUB?`<label class="ed-mais" for="pFoto">${sv(IC.midia)}<span>Fazer Upload</span></label>`:'');
   prevPub();
 }
 function capaPub(i){const [f]=pubFotos.splice(i,1);pubFotos.unshift(f);pintarFotosPub();}
