@@ -260,13 +260,41 @@ assert(!apagadas.length, 'a leitura normal do robô não apaga o cache (o estoqu
   const repHtml = fs.readFileSync(new URL('../repasse.html', import.meta.url), 'utf8');
   const pedacos = (html, onde, res) => { const ms = res.map(re => html.match(re)); assert(ms.every(Boolean), `${onde}: o código da lista de marcas foi achado`); return ms.map(m => m ? m[0] : ''); };
   const ps = pedacos(siteHtml, 'site', [/^const norm=.*$/m, /^const uniq=.*$/m, /^const VD_MARCAS=\[[\s\S]*?\];$/m, /^const vdChave=.*$/m, /^const vdOrdem=.*$/m,
-    /^const marcaComLetra=.*$/m, /^function vdMarcas\(\)\{.*$/m, /^\s*if\(k==='marca'\)return .*$/m]);
-  ps.push('function marcasDoFiltro(k){' + ps.pop() + '}');   // a linha da marca no opcoes() do filtro do estoque
+    /^const marcaComLetra=.*$/m, /^function vdMarcas\(\)\{.*$/m, /^const efMarcasDe=.*$/m]);   // efMarcasDe: as marcas da caixa Marca do filtro do estoque
   const estoque = [{ b: '1.0' }, { b: '1.5' }, { b: '2.0' }, { b: 'Volkswagen' }, { b: 'Gac' }, { b: 'Toyota' }];
-  const listas = new Function('V', 'F', ps.join('\n') + '; return { vdMarcas, marcasDoFiltro };')(estoque, {});
-  const filtro = listas.marcasDoFiltro('marca'), venda = listas.vdMarcas();
+  const listas = new Function('V', 'F', ps.join('\n') + '; return { vdMarcas, efMarcasDe };')(estoque, {});
+  const filtro = [...listas.efMarcasDe(estoque).keys()].sort(), venda = listas.vdMarcas();
   assert(filtro.join() === 'Gac,Toyota,Volkswagen', 'filtro Marca do estoque: sem "1.0, 1.5, 2.0"', filtro.join());
   assert(!venda.some(b => !/[a-z]/i.test(b)) && venda.includes('Gac') && venda.includes('Volkswagen'), 'Venda seu veículo: a lista de marcas sem número (e com as marcas do estoque)', venda.slice(0, 6).join());
+  // o filtro do estoque (01/12/2026): o combustível na lista fixa, as faixas De/Até de ano e preço e o valor escrito na caixa do preço
+  const pf = pedacos(siteHtml, 'filtro do estoque', [/^const norm=.*$/m, /^const fmt=.*$/m, /^const COMB_EST=[\s\S]*?\]\];$/m, /^function passaFiltro\(v,sem\)\{[\s\S]*?\n\}$/m,
+    /^const milR=.*$/m, /^function rotuloAno\(\)\{.*$/m, /^function rotuloPreco\(\)\{.*$/m, /^function numDigitado\(q\)\{[\s\S]*?\n\}$/m]);
+  const Fz = () => ({ marca: '', modelo: '', anoDe: 0, anoAte: 0, precoDe: 0, precoAte: 0, loja: '', cambio: '', comb: '', q: '', ord: 'Mais recentes' });
+  const ef = new Function('F', pf.join('\n') + '; return { COMB_EST, passaFiltro, rotuloAno, rotuloPreco, numDigitado };');
+  let FF = Fz(), fx = ef(FF);
+  const cat = c => fx.COMB_EST.filter(([, f]) => f(c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map(([t]) => t).join();
+  assert(cat('Flex e GNV') === 'Flex,GNV' && cat('Gasolina e Elétrico') === 'Híbrido' && cat('Elétrico') === 'Elétrico' && cat('Gasolina') === 'Gasolina' && cat('Diesel') === 'Diesel' && cat('Gasolina e GNV') === 'Gasolina,GNV',
+    'filtro do estoque: o combustível em lista fixa (Flex e GNV entra nos dois, Gasolina e Elétrico é Híbrido, Elétrico é só o elétrico)', [cat('Flex e GNV'), cat('Gasolina e Elétrico'), cat('Elétrico')].join(' / '));
+  const car = (ano, preco, comb = 'Flex') => ({ b: 'Fiat', mod: 'Argo', ano, preco, loja: 'X', cambio: 'Manual', comb });
+  Object.assign(FF, { anoDe: 2020, precoAte: 80000 });
+  assert(fx.passaFiltro(car(2020, 80000)) && !fx.passaFiltro(car(2019, 50000)) && !fx.passaFiltro(car(2022, 80001)) && !fx.passaFiltro(car(2022, 0)),
+    'filtro do estoque: ano De 2020 e preço Até R$ 80 mil (com as pontas; "Consulte" fica de fora com o preço escolhido)');
+  assert(fx.passaFiltro(car(2019, 50000), 'ano') && !fx.passaFiltro(car(2019, 90000), 'ano') && fx.passaFiltro(car(2022, 0), 'preco'),
+    'filtro do estoque: a contagem de uma caixa deixa só o filtro dela de fora');
+  Object.assign(FF, Fz(), { comb: 'Elétrico' });
+  assert(fx.passaFiltro(car(2024, 150000, 'Elétrico')) && !fx.passaFiltro(car(2024, 150000, 'Gasolina e Elétrico')) && fx.passaFiltro(car(2024, 0, 'Flex'), 'comb'), 'filtro do estoque: combustível Elétrico');
+  Object.assign(FF, Fz());
+  assert(fx.passaFiltro(car(0, 0)), 'filtro do estoque: sem filtro, o carro sem ano e sem preço aparece');
+  assert(fx.numDigitado('80') === 80000 && fx.numDigitado('85 mil') === 85000 && fx.numDigitado('R$ 85.000,00') === 85000 && fx.numDigitado('120000') === 120000 && fx.numDigitado('abc') === null,
+    'filtro do estoque: o valor escrito na caixa do preço ("80", "85 mil", "R$ 85.000,00")', [fx.numDigitado('80'), fx.numDigitado('85 mil'), fx.numDigitado('R$ 85.000,00')].join());
+  Object.assign(FF, { precoAte: 80000, anoDe: 2020 });
+  const r1 = [fx.rotuloPreco(), fx.rotuloAno()];
+  Object.assign(FF, { precoDe: 50000, anoAte: 2022 });
+  const r2 = [fx.rotuloPreco(), fx.rotuloAno()];
+  Object.assign(FF, { precoAte: 0, anoDe: 0 });
+  const r3 = [fx.rotuloPreco(), fx.rotuloAno()];
+  assert(r1.join('|') === 'Até R$ 80 mil|2020 em diante' && r2.join('|') === 'R$ 50 a 80 mil|2020 a 2022' && r3.join('|') === 'A partir de R$ 50 mil|Até 2022',
+    'filtro do estoque: os textos das etiquetas de preço e ano', [r1, r2, r3].map(x => x.join('|')).join(' / '));
   const pr = pedacos(repHtml, 'Repasse', [/^const norm=.*$/m, /^const VD_MARCAS=\[[\s\S]*?\];$/m, /^const frChave=.*$/m, /^const frOrdem=.*$/m, /^const marcaComLetra=.*$/m, /^function frMarcas\(\)\{.*$/m]);
   const rep = new Function('CAT', pr.join('\n') + '; return frMarcas;')(estoque)();
   assert(!rep.some(b => !/[a-z]/i.test(b)) && rep.includes('Gac'), 'Repasse: a lista de marcas do formulário também sem número', rep.slice(0, 6).join());

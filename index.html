@@ -115,7 +115,121 @@ p{font-family:var(--f2);font-weight:300;color:var(--mut);line-height:1.62;font-s
 /* título numa linha só, no maior tamanho que cabe (pedido do Luiz, 30/09/2026); 25,9 é a largura do texto padrão por px de fonte.
    Texto editado mais comprido: caberTitulo() diminui até caber */
 .est-top h2{margin:clamp(0px,.2vw,4px) auto 0;color:#fff;font-size:clamp(1.3rem,2.08vw,2.34rem);font-size:calc(100cqw / 39.8);letter-spacing:-.03em;line-height:1.06;white-space:nowrap}
-.est-f .fbar{flex-wrap:wrap;justify-content:center;overflow:visible}
+/* filtro do estoque (pedido do Luiz, 01/12/2026: a opção A, "busca na frente"): a busca no meio, o botão Filtros ao lado e, embaixo, as
+   sugestões de busca ou as etiquetas do que foi escolhido. Os filtros abrem numa gaveta à direita (no celular, numa folha que sobe de baixo),
+   em caixas de seleção em que também se escreve. Tudo entra e sai com movimento (pedido do Luiz: "não esquece das animações") */
+.ef-busca{display:flex;gap:10px;max-width:700px;margin:0 auto}
+.ef-campo{flex:1;display:flex;align-items:center;gap:12px;min-width:0;height:56px;padding:0 10px 0 20px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#AEBBD0;cursor:text;transition:border-color .2s,background .2s,box-shadow .2s}
+.ef-campo:focus-within{border-color:rgba(244,176,92,.75);background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(244,176,92,.12)}
+.ef-campo>svg{flex:none}
+.ef-campo input{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;outline:0;color:#fff;font:500 .98rem var(--f2)}
+.ef-campo input::placeholder{color:#8798B2;opacity:1}
+.ef-campo input::-webkit-search-cancel-button{display:none}
+.ef-limpa{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.1);color:#D5DEEA;cursor:pointer;animation:efAparece .2s ease both;transition:background .15s}
+.ef-limpa:hover{background:rgba(255,255,255,.18)}
+.ef-limpa[hidden],.ef-bdg[hidden]{display:none}
+.ef-filtros{position:relative;flex:none;display:inline-flex;align-items:center;gap:9px;height:56px;padding:0 22px;border-radius:99px;border:0;background:#fff;color:#171717;font:600 .9rem var(--f2);cursor:pointer;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);transition:transform .15s var(--ease)}
+.ef-filtros:hover{transform:translateY(-1px)}
+.ef-filtros:active{transform:scale(.97)}
+.ef-fb{display:none}   /* o botão redondo dentro da busca é o do celular */
+.ef-bdg{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:linear-gradient(135deg,#C8862E,#F0AD57);color:#001128;font:700 .7rem/20px var(--f2);text-align:center;font-variant-numeric:tabular-nums}
+.ef-bdg.pula{animation:efPula .34s var(--ease)}
+.ef-baixo{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;max-width:820px;min-height:30px;margin:12px auto 0}
+.ef-sug{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 11px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#AFBDD1;font:500 .72rem var(--f2);white-space:nowrap;cursor:pointer;animation:efAparece .3s ease both;transition:border-color .15s,color .15s,background .15s}
+.ef-sug:hover{border-color:rgba(244,176,92,.55);background:rgba(244,176,92,.08);color:#fff}
+.ef-sug svg{width:12px;height:12px;color:#7F90A9}
+.ef-tags{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center}
+.ef-tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 12px;border-radius:99px;border:1px solid rgba(244,176,92,.5);background:rgba(244,176,92,.09);color:var(--gold3);font:600 .76rem/1 var(--f2);white-space:nowrap;cursor:pointer;transition:background .15s}
+.ef-tag svg{width:14px;height:14px;opacity:.85}
+.ef-tag:hover{background:rgba(244,176,92,.18)}
+.ef-tag.nova{animation:efTag .3s var(--ease) both}
+.ef-limpar{background:none;border:0;padding:6px 4px;color:#C9D4E3;font:600 .78rem var(--f2);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+.ef-limpar:hover{color:#fff}
+/* a contagem e a ordem, em cima dos anúncios */
+.ef-res{display:flex;align-items:center;gap:10px 14px;padding:0 0 16px}
+.ef-n{margin:0;font:600 1.05rem/1 var(--f1);color:#fff;white-space:nowrap}
+.ef-n b{display:inline-block;font-weight:800;font-variant-numeric:tabular-nums}
+.ef-n b.sobe,.ef-ver b.sobe{animation:contSobe .26s var(--ease)}
+.ef-ord{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:99px;background:none;border:1px solid transparent;color:#C9D4E3;font:500 .82rem var(--f2);white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s}
+.ef-ord:hover{border-color:rgba(255,255,255,.12);color:#fff}
+.ef-ord>span:first-of-type{color:#7F90A9}
+.ef-ordv{display:inline-flex}
+/* a gaveta dos filtros (no celular, a folha) e o véu atrás dela */
+body.ef-on{overflow:hidden}
+.ef-veu{position:fixed;inset:0;z-index:450;background:rgba(0,4,12,.6)}
+.ef-gaveta{position:fixed;top:0;right:0;bottom:0;z-index:451;width:410px;max-width:100%;display:flex;flex-direction:column;background:#0A1A33;border-left:1px solid rgba(255,255,255,.12);box-shadow:-30px 0 70px rgba(0,0,0,.45);color:#E8EEF7;font-family:var(--f2)}
+.ef-gaveta>header{position:relative;display:flex;align-items:center;gap:12px;padding:16px 16px 14px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ef-gaveta>header h2{margin:0;font:700 1.15rem var(--f1);letter-spacing:0;color:#E8EEF7}
+.ef-x{margin-left:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#E8EEF7;cursor:pointer;transition:border-color .15s,background .15s}
+.ef-x:hover{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.1)}
+.ef-corpo{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ef-gaveta>footer{display:flex;align-items:center;gap:12px;padding:14px 16px 16px 22px;border-top:1px solid rgba(255,255,255,.08)}
+.ef-limpar-b{background:none;border:0;padding:8px 2px;color:#E8EEF7;font:600 .86rem var(--f2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ef-ver{margin-left:auto;height:48px;padding:0 22px;border-radius:12px;border:0;background:linear-gradient(135deg,#C8862E,#F0AD57);color:#001128;font:700 .92rem var(--f2);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:filter .15s,transform .15s var(--ease)}
+.ef-ver b{display:inline-block;font-weight:700}
+.ef-ver:hover{filter:brightness(1.06)}
+.ef-ver:active{transform:scale(.97)}
+/* entram e saem com movimento: a saída tem a sua própria animação (com o mesmo nome da entrada, o navegador não recomeça e a gaveta sumia seca) */
+.ef-veu.entra{animation:efVeuEntra .28s ease both}
+.ef-veu.sai{animation:efVeuSai .28s ease both;pointer-events:none}
+.ef-gaveta.entra{animation:efGavetaEntra .38s var(--ease) both}
+.ef-gaveta.sai{animation:efGavetaSai .28s cubic-bezier(.5,0,.75,0) both;pointer-events:none}
+/* as caixas de seleção em que também se escreve */
+.ef-form{display:grid;gap:18px;padding:20px 22px 26px}
+.ef-c{display:grid;gap:8px;min-width:0}
+.ef-rot{font:600 .78rem var(--f2);color:#AEBBD0}
+.ef-dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ef-cx{position:relative;min-width:0}
+.ef-cx.aberto,.ef-cx:has(.ef-cx-lista){z-index:13}
+.ef-cx-campo{display:flex;align-items:center;gap:8px;height:48px;padding:0 8px 0 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:text;transition:border-color .2s,background .2s,box-shadow .2s}
+.ef-cx-campo:hover{border-color:rgba(255,255,255,.3)}
+.ef-cx.tem .ef-cx-campo{border-color:rgba(244,176,92,.42);background:rgba(244,176,92,.06)}
+.ef-cx-campo:focus-within,.ef-cx.aberto .ef-cx-campo{border-color:rgba(244,176,92,.8);background:rgba(255,255,255,.08)}
+.ef-cx.aberto .ef-cx-campo{box-shadow:0 0 0 4px rgba(244,176,92,.13)}
+.ef-pre{flex:none;color:#8A9BB5;font:500 .8rem var(--f2)}
+.ef-cx input{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;outline:0;color:#fff;font:500 .9rem var(--f2);text-overflow:ellipsis;cursor:inherit}
+.ef-cx input::placeholder{color:#8A9BB5;opacity:1}
+.ef-cx.aberto.tem input::placeholder{color:#C9D4E3}
+.ef-cx.muda input{animation:efTroca .32s var(--ease)}
+.ef-cx-x{flex:none;width:26px;height:26px;margin-right:2px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.08);color:#C9D4E3;cursor:pointer;animation:efAparece .2s ease both;transition:background .15s}
+.ef-cx-x:hover{background:rgba(255,255,255,.18);color:#fff}
+.ef-seta{flex:none;width:26px;height:26px;display:grid;place-items:center;color:#8A9BB5;cursor:pointer;transition:transform .25s var(--ease),color .2s}
+.ef-cx.aberto .ef-seta{transform:rotate(180deg);color:var(--gold3)}
+.ef-cx-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:300px;overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:12px;background:#0E2142;border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 50px rgba(0,0,0,.55);transform-origin:top center}
+.ef-cx-lista.entra{animation:dropEntra .2s var(--ease) both}
+.ef-cx-lista.sai{animation:dropSai .15s ease-in both;pointer-events:none}
+.ef-cx-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px 8px 12px;border-radius:8px;border:0;background:none;color:#D5DEEA;font:500 .86rem var(--f2);text-align:left;cursor:pointer;transition:background .12s,color .12s}
+.ef-cx-lista button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ef-cx-lista button b{margin-left:auto;flex:none;font-weight:500;color:#7F90A9;font-size:.78rem;font-variant-numeric:tabular-nums}
+.ef-cx-lista button svg{flex:none;color:var(--gold3);stroke-width:2.6}
+.ef-cx-lista button.hl,.ef-cx-lista button:hover{background:rgba(244,176,92,.14);color:var(--gold3)}
+.ef-cx-lista button.on{color:var(--gold3);font-weight:600}
+.ef-cx-lista button.zero{opacity:.45}
+.ef-cx-lista button.livre{font-style:italic}
+.ef-cx-lista mark{background:none;color:var(--gold3);font-weight:700}
+.ef-nada{margin:0;padding:12px;color:#8A9BB5;font:500 .84rem var(--f2)}
+.ef-corpo::-webkit-scrollbar,.ef-cx-lista::-webkit-scrollbar{width:12px}
+.ef-corpo::-webkit-scrollbar-track,.ef-cx-lista::-webkit-scrollbar-track{background:transparent;margin:8px 0}
+.ef-corpo::-webkit-scrollbar-thumb,.ef-cx-lista::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2) padding-box;border:4px solid transparent;border-radius:99px}
+@supports not selector(::-webkit-scrollbar){.ef-corpo,.ef-cx-lista{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}}
+/* a ordem no celular: uma folha baixa com as opções */
+.ef-radios{padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+.ef-radios button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 22px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#E8EEF7;font:500 .95rem var(--f2);text-align:left;cursor:pointer}
+.ef-radios button:last-child{border-bottom:0}
+.ef-radios i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:grid;place-items:center;transition:border-color .15s}
+.ef-radios .on i{border-color:var(--gold3)}
+.ef-radios .on i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold3);animation:efTag .2s var(--ease) both}
+@keyframes efAparece{from{opacity:0}}
+@keyframes efPula{40%{transform:scale(1.28)}}
+@keyframes efTag{from{opacity:0;transform:scale(.86)}}
+@keyframes efTroca{from{opacity:0;transform:translateY(4px)}}
+@keyframes efVeuEntra{from{opacity:0}}
+@keyframes efVeuSai{to{opacity:0}}
+@keyframes efGavetaEntra{from{transform:translateX(100%)}}
+@keyframes efGavetaSai{to{transform:translateX(100%)}}
+@keyframes efFolhaEntra{from{transform:translateY(100%)}}
+@keyframes efFolhaSai{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.ef-veu,.ef-gaveta,.ef-cx-lista,.ef-tag,.ef-sug,.ef-bdg,.ef-cx input,.ef-limpa,.ef-cx-x,.ef-n b,.ef-ver b,.ef-radios i::after{animation:none!important}}
 /* filtro escolhido: o botão cresce ou diminui até o tamanho novo, e o texto novo aparece por cima (nada seco) */
 @keyframes fpTexto{from{opacity:0;transform:translateY(5px)}}
 .fp.fp-anda>*{animation:fpTexto .32s var(--ease) both}
@@ -1492,8 +1606,60 @@ body.lb-on{overflow:hidden}
   .fbar .fp.lite{border-color:var(--line);background:#fff;color:var(--ink)}   /* filtros em fundo claro (Publicações): o texto claro do estoque sumia */
   .fbar .fp.on{background:linear-gradient(135deg,#C8862E,#F0AD57);color:#00112C;border-color:transparent}
   .fbar .fp svg{display:none}
-  .fbar>span:nth-child(3){order:1}        /* celular: Todos, Marca, Ano, Preço, depois o resto */
-  .fbar>span:nth-child(n+6){order:2}
+  /* o filtro do estoque no celular (medidas da opção aprovada em 01/12/2026, convertidas em vw): a busca com o botão redondo dos filtros
+     dentro dela, as sugestões ou as etiquetas numa fila que corre de lado, e os filtros numa folha que sobe de baixo */
+  .ef-busca{display:block}
+  .ef-filtros{display:none}
+  .ef-campo{height:13.87vw;padding:0 1.6vw 0 4.27vw;gap:2.67vw}
+  .ef-campo>svg{width:5.33vw;height:5.33vw}
+  .ef-campo input{font-size:3.92vw}
+  .ef-limpa{width:8vw;height:8vw}
+  .ef-limpa svg{width:3.73vw;height:3.73vw}
+  .ef-fb{position:relative;flex:none;display:grid;place-items:center;width:11.2vw;height:11.2vw;border-radius:50%;border:0;background:#fff;color:#171717;cursor:pointer;transition:transform .15s var(--ease)}
+  .ef-fb:active{transform:scale(.92)}
+  .ef-fb svg{width:5.33vw;height:5.33vw}
+  .ef-fb .ef-bdg{position:absolute;top:-.8vw;right:-.8vw;min-width:4.8vw;height:4.8vw;padding:0 1.33vw;font-size:2.67vw;line-height:4.8vw}
+  .ef-baixo{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;min-height:13.6vw;margin:0 -5.63vw;padding:3.2vw 5.63vw;gap:1.6vw}
+  .ef-baixo::-webkit-scrollbar{display:none}
+  .ef-sug{flex:none;height:7.2vw;padding:0 2.93vw;gap:1.33vw;font-size:3.07vw}
+  .ef-sug svg{width:3.2vw;height:3.2vw}
+  .ef-tags{flex-wrap:nowrap;justify-content:flex-start;gap:1.6vw}
+  .ef-tag{flex:none;height:8vw;padding:0 2.13vw 0 3.2vw;gap:1.6vw;font-size:3.24vw}
+  .ef-tag svg{width:3.73vw;height:3.73vw}
+  .ef-limpar{flex:none;font-size:3.2vw;padding:1.6vw 1.07vw}
+  .ef-res{padding:0 0 3.2vw;gap:2.67vw}
+  .ef-n{font-size:4.48vw}
+  .ef-ord{height:9.6vw;padding:0 2.13vw;gap:1.6vw;font-size:3.5vw}
+  .ef-ord svg{width:4.27vw;height:4.27vw}
+  .ef-gaveta{top:12vw;left:0;right:0;width:auto;border-left:0;border-radius:6.4vw 6.4vw 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.45)}
+  .ef-gaveta.ef-ordem{top:auto}
+  .ef-gaveta.entra{animation-name:efFolhaEntra;animation-duration:.4s}
+  .ef-gaveta.sai{animation-name:efFolhaSai}
+  .ef-gaveta>header{padding:4.8vw 4.27vw 3.73vw 5.87vw;touch-action:none}
+  .ef-gaveta>header::before{content:"";position:absolute;top:1.87vw;left:50%;width:10.13vw;height:1.07vw;margin-left:-5.07vw;border-radius:99px;background:rgba(255,255,255,.22)}
+  .ef-gaveta>header h2{font-size:4.9vw}
+  .ef-x{width:10.13vw;height:10.13vw}
+  .ef-x svg{width:4.8vw;height:4.8vw}
+  .ef-gaveta>footer{padding:3.73vw 4.27vw calc(4.27vw + env(safe-area-inset-bottom,0px)) 5.87vw}
+  .ef-limpar-b{font-size:3.67vw}
+  .ef-ver{height:12.8vw;padding:0 5.87vw;border-radius:3.2vw;font-size:3.92vw}
+  .ef-form{padding:4.8vw 5.33vw 6.93vw;gap:4.8vw}
+  .ef-c{gap:2.13vw}
+  .ef-rot{font-size:3.33vw}
+  .ef-dupla{gap:2.67vw}
+  .ef-cx-campo{height:12.8vw;padding:0 2.13vw 0 3.73vw;gap:2.13vw;border-radius:3.2vw}
+  .ef-cx input{font-size:3.84vw}
+  .ef-pre{font-size:3.41vw}
+  .ef-cx-x,.ef-seta{width:6.93vw;height:6.93vw}
+  .ef-cx-x svg{width:3.47vw;height:3.47vw}
+  .ef-seta svg{width:4.53vw;height:4.53vw}
+  .ef-cx-lista{max-height:80vw;padding:1.6vw;border-radius:3.2vw}
+  .ef-cx-lista button{min-height:10.67vw;padding:2.13vw 2.67vw 2.13vw 3.2vw;border-radius:2.13vw;font-size:3.67vw}
+  .ef-cx-lista button b{font-size:3.33vw}
+  .ef-nada{font-size:3.6vw}
+  .ef-radios button{padding:3.73vw 5.87vw;font-size:4.05vw;gap:3.2vw}
+  .ef-radios i{width:5.33vw;height:5.33vw}
+  .ef-radios .on i::after{width:2.67vw;height:2.67vw}
   .est-wrap{padding-top:0!important;padding-bottom:5.63vw!important}
   /* anúncios: uma coluna, como o modelo no celular (medidas do modelo em 375px) */
   .est-lista{padding:0 0 17vw}   /* embaixo, o lugar do contador quando o rodapé aparece */
@@ -2544,24 +2710,13 @@ function girar(){clearTimeout(giro);if(EDIT||matchMedia('(prefers-reduced-motion
   giro=setTimeout(()=>{if(pagAtual!=='home')return;if(document.querySelector('.vtl:hover'))girar();else destacar((abaHome+1)%document.querySelectorAll('.vti').length);},5000);}
 
 /* ==================== ESTOQUE ==================== */
-const F={marca:'',modelo:'',ano:'',preco:'',loja:'',cambio:'',comb:'',q:'',ord:'Mais recentes'};
-const PRECOS=[['Até R$ 50 mil',0,50000],['R$ 50 a 80 mil',50000,80000],['R$ 80 a 120 mil',80000,120000],['Acima de R$ 120 mil',120000,1e12]];
+// os filtros (pedido do Luiz, 01/12/2026, a opção A): uma escolha por filtro; ano e preço numa faixa De/Até (0 = sem limite)
+const F={marca:'',modelo:'',anoDe:0,anoAte:0,precoDe:0,precoAte:0,loja:'',cambio:'',comb:'',q:'',ord:'Mais recentes'};
 const ORDENS=['Mais recentes','Menor preço','Maior preço','Menor km','Mais novos'];
-const FILTROS=[['marca','Marca'],['modelo','Modelo'],['ano','Ano'],['preco','Preço'],['loja','Loja associada'],['cambio','Câmbio'],['comb','Combustível']];
 const LOTE=36;   // anúncios por vez: fecha as linhas de 2, 3 e 4 colunas
 const PAG=100;   // anúncios por página (pedido do Luiz, 14/10/2026)
-let mostrar=LOTE,buscando=false,pagEst=0;
-function opcoes(k){
-  if(k==='marca')return uniq(V.map(v=>v.b).filter(marcaComLetra));
-  if(k==='modelo')return uniq(V.filter(v=>!F.marca||v.b===F.marca).map(v=>v.mod));
-  if(k==='ano')return [...new Set(V.map(v=>v.ano).filter(Boolean))].sort((a,b)=>b-a).map(a=>'A partir de '+a);
-  if(k==='preco')return PRECOS.map(p=>p[0]);
-  if(k==='loja')return uniq(V.map(v=>v.loja));
-  if(k==='cambio')return ['Automático','Manual'];
-  if(k==='comb')return uniq(V.map(v=>titulo(v.comb)));
-  if(k==='ord')return ORDENS;
-  return [];
-}
+let mostrar=LOTE,pagEst=0;
+function opcoes(k){return k==='ord'?ORDENS:[];}   // a lista suspensa da ordem; as dos filtros são as caixas da gaveta (efCaixa)
 /* busca (pedido do Luiz, 30/09/2026): cada palavra procura em marca, modelo, versão, loja, ano, câmbio e combustível, em qualquer
    ordem ("kwid auto barra" acha o Kwid da Auto Barra). Aceita erro de digitação ("corola", "onxi"), sigla sem hífen (hrv, tcross),
    apelido de marca (vw, gm), ano ("2020", "a partir de 2018") e limite de preço ou de km ("até 60 mil", "acima de 100 mil",
@@ -2629,44 +2784,284 @@ function buscar(l,q){
   if(F.ord===ORDENS[0])f.sort((a,b)=>b.s-a.s||a.i-b.i);
   return f.map(x=>x.v);
 }
+// combustível numa lista fixa, como o câmbio (pedido do Luiz, 01/12/2026: "com inclusão do elétrico"). Um carro pode estar em duas:
+// Flex e GNV entra em Flex e em GNV; Gasolina e Elétrico é Híbrido
+const COMB_EST=[['Flex',c=>c.includes('flex')],['Gasolina',c=>c.startsWith('gasolina')&&!c.includes('eletric')],['Diesel',c=>c.includes('diesel')],
+  ['Elétrico',c=>c==='eletrico'],['Híbrido',c=>c.includes('hibrid')||(c.includes('eletric')&&c!=='eletrico')],['GNV',c=>c.includes('gnv')]];
+// passa nos filtros escolhidos; "sem" deixa um deles de fora, para contar as opções dele (quantos carros tem cada marca com os outros filtros)
+function passaFiltro(v,sem){
+  if(sem!=='marca'&&F.marca&&v.b!==F.marca)return false;
+  if(sem!=='marca'&&sem!=='modelo'&&F.modelo&&v.mod!==F.modelo)return false;
+  if(sem!=='ano'&&(F.anoDe||F.anoAte)&&!(v.ano>0&&(!F.anoDe||v.ano>=F.anoDe)&&(!F.anoAte||v.ano<=F.anoAte)))return false;
+  if(sem!=='preco'&&(F.precoDe||F.precoAte)&&!(v.preco>0&&(!F.precoDe||v.preco>=F.precoDe)&&(!F.precoAte||v.preco<=F.precoAte)))return false;
+  if(sem!=='loja'&&F.loja&&v.loja!==F.loja)return false;
+  if(sem!=='cambio'&&F.cambio){const c=norm(v.cambio);if(F.cambio==='Automático'?!/autom|cvt|dct/.test(c):!/manual/.test(c))return false;}
+  if(sem!=='comb'&&F.comb){const e=COMB_EST.find(x=>x[0]===F.comb);if(!e||!e[1](norm(v.comb)))return false;}
+  return true;
+}
+// a busca é a parte mais pesada: feita uma vez por texto, por estoque e por ordem (na ordem padrão, os mais parecidos vêm primeiro)
+let buscaFeita=null;
+function baseBusca(){const q=F.q.trim();if(!q)return V;const b=buscaFeita;if(b&&b.q===q&&b.v===V&&b.o===F.ord)return b.l;buscaFeita={q,v:V,o:F.ord,l:buscar(V,F.q)};return buscaFeita.l;}
 function filtrar(){
-  let l=V.filter(v=>{
-    if(F.marca&&v.b!==F.marca)return false;
-    if(F.modelo&&v.mod!==F.modelo)return false;
-    if(F.ano&&!(v.ano>=parseInt(F.ano.replace(/\D/g,''),10)))return false;
-    if(F.preco){const p=PRECOS.find(x=>x[0]===F.preco);if(p&&!(v.preco>=p[1]&&v.preco<p[2]))return false;}
-    if(F.loja&&v.loja!==F.loja)return false;
-    if(F.cambio){const c=norm(v.cambio);if(F.cambio==='Automático'?!/autom|cvt|dct/.test(c):!/manual/.test(c))return false;}
-    if(F.comb&&titulo(v.comb)!==F.comb)return false;
-    return true;});
-  if(F.q.trim())l=buscar(l,F.q);
+  const l=baseBusca().filter(v=>passaFiltro(v));
   if(F.ord==='Menor preço')l.sort((a,b)=>a.preco-b.preco);
   else if(F.ord==='Maior preço')l.sort((a,b)=>b.preco-a.preco);
   else if(F.ord==='Menor km')l.sort((a,b)=>(a.km==null?1e9:a.km)-(b.km==null?1e9:b.km));
   else if(F.ord==='Mais novos')l.sort((a,b)=>(b.ano||0)-(a.ano||0));
   return l;
 }
-const algumFiltro=()=>FILTROS.some(f=>F[f[0]])||F.q;
-function marcarTodos(){const t=document.getElementById('fp-todos');if(t){t.classList.toggle('on',!algumFiltro());t.classList.toggle('drk',!!algumFiltro());}}   // buscando, "Todos" apaga sem redesenhar a barra
-function limparFiltros(){FILTROS.forEach(f=>F[f[0]]='');F.q='';buscando=false;mostrar=LOTE;pagEst=0;render(false);}
-function filtroLinha(){
-  return `<div class="fbar">
-   <span class="fp ${algumFiltro()?'drk':'on'}" id="fp-todos" role="button" tabindex="0" onclick="limparFiltros()"><span>${T('estoque.todos','Todos')}<span class="so-desk"> ${T('estoque.todos-resto','os veículos')}</span></span></span>
-   ${FILTROS.map(f=>`<span class="fp ${F[f[0]]?'on':'drk'}" id="fp-${f[0]}" role="button" tabindex="0" aria-haspopup="listbox" onclick="abrirFiltro('${f[0]}')"><span>${F[f[0]]?esc(F[f[0]]):T('estoque.filtro-'+f[0],f[1])}</span>${ic(I_DOWN,13)}</span>`).join('')}
-   <span class="fp drk so-desk" id="fp-ord" role="button" tabindex="0" aria-haspopup="listbox" onclick="abrirFiltro('ord')"><span>${T('estoque.ordenar','Ordenar:')} ${esc(F.ord.toLowerCase())}</span>${ic(I_DOWN,13)}</span>
-   ${buscando||F.q?`<span class="fp drk" id="fp-busca">${ic(I_BUSCA,14)}<input id="busca" value="${esc(F.q)}" placeholder="Modelo, loja, ano ou preço" oninput="F.q=this.value;mostrar=LOTE;pagEst=0;pintarAnuncios();marcarTodos();contarBusca(this.value)"></span>`
-     :`<span class="fp drk" id="fp-busca" onclick="buscando=true;render(false);setTimeout(()=>document.getElementById('busca').focus(),20)">${ic(I_BUSCA,14)}<span>${T('estoque.buscar','Buscar')}</span></span>`}
-  </div>`;
+const milR=v=>'R$ '+fmt(Math.round(v/1000))+' mil';
+function rotuloAno(){const a=F.anoDe,b=F.anoAte;return !a&&!b?'':!a?'Até '+b:!b?a+' em diante':a===b?String(a):a+' a '+b;}
+function rotuloPreco(){const a=F.precoDe,b=F.precoAte;return !a&&!b?'':!a?'Até '+milR(b):!b?'A partir de '+milR(a):'R$ '+fmt(a/1000)+' a '+fmt(b/1000)+' mil';}
+function etiquetasEst(){
+  const t=[],a=rotuloAno(),p=rotuloPreco();
+  if(F.marca)t.push(['marca',F.marca]);if(F.modelo)t.push(['modelo',F.modelo]);if(a)t.push(['ano',a]);if(p)t.push(['preco',p]);
+  if(F.cambio)t.push(['cambio',F.cambio]);if(F.comb)t.push(['comb',F.comb]);if(F.loja)t.push(['loja',F.loja]);
+  return t;
 }
-// filtro escolhido: cada botão vai do tamanho antigo ao novo (e o de busca vira campo) em vez de pular; a lista entra em fusão
-function medirFiltros(){const m={};document.querySelectorAll('.fbar .fp[id]').forEach(e=>{m[e.id]={w:e.getBoundingClientRect().width,on:e.classList.contains('on'),t:e.textContent};});return m;}
-function animarFiltros(antes){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  document.querySelectorAll('.fbar .fp[id]').forEach(e=>{
-    const a=antes[e.id];if(!a)return;const w=e.getBoundingClientRect().width;
-    if(Math.abs(w-a.w)>.5){e.style.overflow='hidden';e.animate([{width:a.w+'px'},{width:w+'px'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>{e.style.overflow='';};}
-    if(a.t!==e.textContent||a.on!==e.classList.contains('on'))e.classList.add('fp-anda');
+const I_X='<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',   // o I_OK (o visto) é o da página do carro
+  I_FILTROS='<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  I_ORDEM='<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/>';
+// sugestões de busca embaixo do campo: sem ano e preço, que já têm as caixas deles (pedido do Luiz, 01/12/2026)
+const SUG_EST=[['estoque.sugestao-1','toro diesel'],['estoque.sugestao-2','jeep renegade']];
+// o estado da gaveta: aberta ("filtros" ou "ordem"), a caixa com a lista aberta, o que foi escrito nela e a opção marcada pelas setas
+const EF={aberto:'',cx:'',q:'',i:0,ops:[],miolo:'',novo:false,saindo:false,mudou:'',ultN:null,ultTags:null,novas:new Set()};
+const efSelo=n=>`<span class="ef-bdg"${n?'':' hidden'}>${n}</span>`;
+function efTopo(){
+  const n=etiquetasEst().length,dica=cel()?TX('estoque.buscar-dica-cel','Modelo, loja, ano ou preço'):TX('estoque.buscar-dica','Busque por modelo, loja, ano ou preço');
+  return `<div class="ef-busca"><div class="ef-campo" onclick="if(!event.target.closest('button'))document.getElementById('busca').focus()">${ic(I_BUSCA,20)}`
+    +`<input id="busca" value="${esc(F.q)}" placeholder="${dica}" aria-label="${TX('estoque.buscar','Buscar')}" autocomplete="off" spellcheck="false" enterkeyhint="search" oninput="digitarBusca(this)" onkeydown="if(event.key==='Enter')this.blur()">`
+    +`<button type="button" class="ef-limpa" onclick="limparBusca()" aria-label="Apagar a busca"${F.q?'':' hidden'}>${ic(I_X,14)}</button>`
+    +`<button type="button" class="ef-fb" onclick="abrirFiltros()" aria-label="${TX('estoque.filtros','Filtros')}">${ic(I_FILTROS,20)}${efSelo(n)}</button></div>`
+    +`<button type="button" class="ef-filtros" onclick="abrirFiltros()">${ic(I_FILTROS,18)}${T('estoque.filtros','Filtros')}${efSelo(n)}</button></div>`
+    +`<div class="ef-baixo" id="efBaixo">${efBaixo()}</div>`;
+}
+// embaixo da busca: as etiquetas do que foi escolhido (cada uma sai com um toque) ou, sem nada escolhido, as sugestões de busca
+function efBaixo(){
+  const t=etiquetasEst();
+  if(t.length)return `<div class="ef-tags">${t.map(([k,x])=>`<button type="button" class="ef-tag${EF.novas.has(k+':'+x)?' nova':''}" onclick="tirarFiltro('${k}')" aria-label="Tirar ${esc(x)}">${esc(x)}${ic(I_X,14)}</button>`).join('')}<button type="button" class="ef-limpar" onclick="limparFiltros(false)">${T('estoque.limpar-tudo','Limpar tudo')}</button></div>`;
+  if(F.q.trim())return '';
+  return SUG_EST.map(([id,x])=>`<button type="button" class="ef-sug" data-q="${TX(id,x)}" onclick="sugerirBusca(this.dataset.q)">${ic(I_BUSCA,12)}${T(id,x)}</button>`).join('');
+}
+const plVeic=n=>n===1?T('estoque.veiculo','veículo'):T('estoque.veiculos','veículos');
+function efRes(sobe){
+  const n=totalEst;
+  return `<p class="ef-n"><b id="efN"${sobe?' class="sobe"':''}>${fmt(n)}</b> ${plVeic(n)}</p><button type="button" class="ef-ord" id="fp-ord" aria-haspopup="listbox" onclick="ordenarEstoque()">${ic(I_ORDEM,16)}<span class="so-desk">${T('estoque.ordenar','Ordenar:')}</span>${esc(F.ord)}<span class="so-desk ef-ordv">${ic(I_DOWN,14)}</span></button>`;
+}
+function digitarBusca(el){F.q=el.value;atualizarEstoque(false);contarBusca(el.value);}
+function sugerirBusca(x){F.q=x;const i=document.getElementById('busca');if(i)i.value=x;atualizarEstoque(true);contarBusca(x);}
+function limparBusca(){F.q='';const i=document.getElementById('busca');if(i){i.value='';i.focus({preventScroll:true});}atualizarEstoque(true);}
+function tirarFiltro(k){if(k==='ano'){F.anoDe=0;F.anoAte=0;}else if(k==='preco'){F.precoDe=0;F.precoAte=0;}else{F[k]='';if(k==='marca')F.modelo='';}atualizarEstoque(true);}
+// tudo=false: só os filtros (as etiquetas e a gaveta); sem nada: os filtros e a busca ("Limpar filtros" da lista vazia)
+function limparFiltros(tudo){
+  Object.assign(F,{marca:'',modelo:'',anoDe:0,anoAte:0,precoDe:0,precoAte:0,loja:'',cambio:'',comb:''});
+  if(tudo!==false){F.q='';const i=document.getElementById('busca');if(i)i.value='';}
+  atualizarEstoque(true);
+}
+function ordenarEstoque(){if(cel())abrirFiltros(true);else abrirFiltro('ord');}
+// filtro trocado: a lista, as etiquetas, o número de filtros no botão, a contagem e a gaveta, sem desenhar a página de novo
+function atualizarEstoque(anima){
+  if(pagAtual!=='estoque')return;
+  mostrar=LOTE;pagEst=0;pintarAnuncios();
+  const m=document.getElementById('mos');if(m&&anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){m.classList.remove('troca','sai');void m.offsetWidth;m.classList.add('troca');}
+  pintarTopoFiltro();pintarGaveta();
+  const u=urlDe('estoque',F.loja);if(caminho()!==u)try{history.replaceState(history.state,'',(HASH?'#':'')+u);}catch(e){}   // o endereço acompanha a loja
+}
+function pintarTopoFiltro(inicio){
+  const t=etiquetasEst(),chaves=t.map(x=>x[0]+':'+x[1]),n=t.length;
+  EF.novas=new Set(inicio||!EF.ultTags?[]:chaves.filter(c=>!EF.ultTags.includes(c)));
+  const b=document.getElementById('efBaixo');if(b){const h=efBaixo();if(b._h!==h){b.innerHTML=h;b._h=h;}}
+  document.querySelectorAll('.ef-bdg').forEach(e=>{if(e.textContent===String(n)&&e.hidden===!n)return;e.textContent=n;e.hidden=!n;if(!inicio&&n){e.classList.remove('pula');void e.offsetWidth;e.classList.add('pula');}});
+  const r=document.getElementById('efRes');if(r)r.innerHTML=efRes(!inicio&&EF.ultN!=null&&EF.ultN!==totalEst);
+  const l=document.querySelector('.ef-limpa');if(l)l.hidden=!F.q;
+  EF.ultN=totalEst;EF.ultTags=chaves;
+}
+/* as caixas de seleção em que também se escreve (pedido do Luiz, 01/12/2026: "coloca caixa de seleção com opção de escrita"). Tocando,
+   abre a lista com quantos carros tem cada opção; escrevendo, a lista fica só com o que combina, com o trecho escrito em destaque. Setas,
+   Enter e Esc funcionam. No celular, o primeiro toque só abre a lista (sem o teclado); tocando de novo no campo, dá para escrever */
+const EF_CX={marca:{rot:'Marca',vazio:'Todas as marcas'},modelo:{rot:'Modelo',vazio:'Todos os modelos'},
+  anoDe:{rot:'Ano mínimo',vazio:'Qualquer',de:1,num:1},anoAte:{rot:'Ano máximo',vazio:'Qualquer',ate:1,num:1},
+  precoDe:{rot:'Preço mínimo',vazio:'Qualquer',de:1,num:1},precoAte:{rot:'Preço máximo',vazio:'Qualquer',ate:1,num:1},
+  cambio:{rot:'Câmbio',vazio:'Todos'},comb:{rot:'Combustível',vazio:'Todos'},loja:{rot:'Loja associada',vazio:'Todas as lojas'}};
+const PASSOS_PRECO=[10,20,30,40,50,60,70,80,90,100,120,150,200,250,300].map(x=>x*1000);
+const efMarcasDe=l=>{const c=new Map();l.forEach(v=>{if(marcaComLetra(v.b))c.set(v.b,(c.get(v.b)||0)+1);});return c;};
+function valorCx(k){const x=F[k];if(k==='precoDe'||k==='precoAte')return x?fmt(x/1000)+' mil':'';if(k==='anoDe'||k==='anoAte')return x?String(x):'';return x||'';}
+function realce(txt,q){const nq=norm(q).trim();if(!nq)return esc(txt);const i=norm(txt).indexOf(nq);if(i<0)return esc(txt);return esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+nq.length))+'</mark>'+esc(txt.slice(i+nq.length));}
+// o valor escrito na caixa do preço: "80", "80 mil", "85.000" e "R$ 85.000,00" (abaixo de mil, é em milhares)
+function numDigitado(q){
+  const s=norm(q).replace(/r\$|\s|mil/g,'');
+  if(!/^\d[\d.,]*$/.test(s))return null;
+  let x=/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)?+s.replace(/,\d+$/,'').replace(/\./g,''):parseFloat(s.replace(',','.'));
+  if(!(x>0))return null;
+  if(x<1000)x*=1000;
+  return Math.round(x/1000)*1000;
+}
+function opcoesCx(k,q){
+  const base=baseBusca(),nq=norm(q||'').trim(),out=[],add=(v,txt,n,on,livre)=>out.push({v:String(v),txt,n,on,livre}),cabe=t=>!nq||norm(t).includes(nq);
+  if(k==='marca'||k==='modelo'||k==='loja'){
+    const l=base.filter(v=>passaFiltro(v,k));let c;
+    if(k==='marca')c=efMarcasDe(l);else{c=new Map();l.forEach(v=>{const x=k==='modelo'?v.mod:v.loja;if(x)c.set(x,(c.get(x)||0)+1);});}
+    const ks=[...c.keys()].sort((a,b)=>c.get(b)-c.get(a)||a.localeCompare(b,'pt-BR'));
+    if(cabe(EF_CX[k].vazio))add('',EF_CX[k].vazio,null,!F[k]);
+    ks.filter(x=>!nq||norm(x).startsWith(nq)).concat(ks.filter(x=>nq&&!norm(x).startsWith(nq)&&norm(x).includes(nq))).forEach(x=>add(x,x,c.get(x),F[k]===x));
+  }else if(k==='cambio'||k==='comb'){
+    const l=base.filter(v=>passaFiltro(v,k));
+    const ops=k==='cambio'?[['Automático',v=>/autom|cvt|dct/.test(norm(v.cambio))],['Manual',v=>/manual/.test(norm(v.cambio))]]:COMB_EST.map(([t,f])=>[t,v=>f(norm(v.comb))]);
+    [['','Todos',l.length],...ops.map(([t,f])=>[t,t,l.filter(f).length])].filter(o=>cabe(o[1])).forEach(o=>add(o[0],o[1],o[2],F[k]===o[0]));
+  }else if(k==='anoDe'||k==='anoAte'){
+    const de=k==='anoDe',l=base.filter(v=>passaFiltro(v,'ano')),atual=F[k],dig=String(q||'').replace(/\D/g,'');
+    const conta=y=>{const a=de?y:(y&&F.anoDe>y?0:F.anoDe),b=de?(y&&F.anoAte&&F.anoAte<y?0:F.anoAte):y;return l.filter(v=>(!a&&!b)||(v.ano>0&&(!a||v.ano>=a)&&(!b||v.ano<=b))).length;};
+    const anos=[...new Set(V.map(v=>v.ano).filter(a=>a>0))].sort((a,b)=>b-a);
+    if(cabe('Qualquer ano'))add(0,'Qualquer ano',conta(0),!atual);
+    anos.filter(y=>!dig||String(y).startsWith(dig)).forEach(y=>add(y,String(y),conta(y),atual===y));
+    if(/^\d{4}$/.test(dig)&&!anos.includes(+dig))add(+dig,(de?'De ':'Até ')+dig,conta(+dig),false,true);
+  }else{
+    const de=k==='precoDe',l=base.filter(v=>passaFiltro(v,'preco')),atual=F[k],x=q?numDigitado(q):null,chave=x!=null?String(Math.round(x/1000)):null;
+    const conta=p=>{const a=de?p:(p&&F.precoDe>=p?0:F.precoDe),b=de?(p&&F.precoAte&&F.precoAte<=p?0:F.precoAte):p;return l.filter(v=>(!a&&!b)||(v.preco>0&&(!a||v.preco>=a)&&(!b||v.preco<=b))).length;};
+    const sem=de?'Sem mínimo':'Sem limite';
+    if(cabe(sem))add(0,sem,conta(0),!atual);
+    PASSOS_PRECO.filter(p=>!nq||(chave!=null?String(p/1000).startsWith(chave):norm(milR(p)).includes(nq))).forEach(p=>add(p,milR(p),conta(p),atual===p));
+    if(x!=null&&!PASSOS_PRECO.includes(x))add(x,(de?'De ':'Até ')+milR(x),conta(x),false,true);
+  }
+  return out;
+}
+function aplicarCx(k,v){
+  const n=+v||0;
+  if(k==='marca'){F.marca=v;if(!v||(F.modelo&&!V.some(x=>x.b===v&&x.mod===F.modelo)))F.modelo='';}
+  else if(k==='modelo'){F.modelo=v;if(v){const x=V.find(y=>y.mod===v&&(!F.marca||y.b===F.marca))||V.find(y=>y.mod===v);if(x)F.marca=x.b;}}   // o modelo traz a marca dele
+  else if(k==='anoDe'){F.anoDe=n;if(n&&F.anoAte&&F.anoAte<n)F.anoAte=0;}
+  else if(k==='anoAte'){F.anoAte=n;if(n&&F.anoDe&&F.anoDe>n)F.anoDe=0;}
+  else if(k==='precoDe'){F.precoDe=n;if(n&&F.precoAte&&F.precoAte<=n)F.precoAte=0;}
+  else if(k==='precoAte'){F.precoAte=n;if(n&&F.precoDe&&F.precoDe>=n)F.precoDe=0;}
+  else F[k]=v;
+}
+function efCaixa(k){
+  const c=EF_CX[k],na=EF.cx===k,aberto=na&&!EF.saindo,val=valorCx(k),ro=!aberto&&!comMouse();
+  let lst='';
+  if(aberto){
+    const ops=opcoesCx(k,EF.q),hl=Math.min(EF.i,ops.length-1);EF.ops=ops;
+    EF.miolo=ops.length?ops.map((o,i)=>`<button type="button" role="option" aria-selected="${o.on}" tabindex="-1" class="${i===hl?'hl':''}${o.on?' on':''}${o.n===0?' zero':''}${o.livre?' livre':''}" data-v="${esc(o.v)}"><span>${o.livre?esc(o.txt):realce(o.txt,EF.q)}</span>${o.n!=null?`<b>${fmt(o.n)}</b>`:''}${o.on?ic(I_OK,15):''}</button>`).join(''):`<p class="ef-nada">Nada com “${esc(EF.q)}”</p>`;
+    lst=`<div class="ef-cx-lista${EF.novo?' entra':''}" role="listbox" id="efl-${k}">${EF.miolo}</div>`;
+  }else if(na)lst=`<div class="ef-cx-lista sai" aria-hidden="true">${EF.miolo}</div>`;   // saindo: a lista some como estava
+  const pre=c.de?`<span class="ef-pre">${T('estoque.de','De')}</span>`:c.ate?`<span class="ef-pre">${T('estoque.ate','Até')}</span>`:'';
+  return `<div class="ef-cx${aberto?' aberto':''}${val?' tem':''}${EF.mudou===k?' muda':''}" data-cx="${k}"><div class="ef-cx-campo">${pre}`
+    +`<input data-efin="${k}" data-id="cx-${k}" value="${esc(aberto?EF.q:val)}" placeholder="${esc(aberto&&val?val:c.vazio)}"${ro?' readonly':''}${c.num?' inputmode="numeric"':''} autocomplete="off" spellcheck="false" role="combobox" aria-expanded="${aberto}" aria-autocomplete="list"${aberto?` aria-controls="efl-${k}"`:''} aria-label="${c.rot}">`
+    +(val&&!aberto?`<button type="button" class="ef-cx-x" data-limpa="${k}" aria-label="Limpar ${c.rot.toLowerCase()}">${ic(I_X,13)}</button>`:`<span class="ef-seta" aria-hidden="true">${ic(I_DOWN,17)}</span>`)+`</div>${lst}</div>`;
+}
+const efForm=()=>`<div class="ef-form">
+  <div class="ef-c"><span class="ef-rot">${T('estoque.filtro-marca','Marca')}</span>${efCaixa('marca')}</div>
+  <div class="ef-c"><span class="ef-rot">${T('estoque.filtro-modelo','Modelo')}</span>${efCaixa('modelo')}</div>
+  <div class="ef-c"><span class="ef-rot">${T('estoque.filtro-ano','Ano')}</span><div class="ef-dupla">${efCaixa('anoDe')}${efCaixa('anoAte')}</div></div>
+  <div class="ef-c"><span class="ef-rot">${T('estoque.filtro-preco','Preço')}</span><div class="ef-dupla">${efCaixa('precoDe')}${efCaixa('precoAte')}</div></div>
+  <div class="ef-dupla"><div class="ef-c"><span class="ef-rot">${T('estoque.filtro-cambio','Câmbio')}</span>${efCaixa('cambio')}</div><div class="ef-c"><span class="ef-rot">${T('estoque.filtro-comb','Combustível')}</span>${efCaixa('comb')}</div></div>
+  <div class="ef-c"><span class="ef-rot">${T('estoque.filtro-loja','Loja associada')}</span>${efCaixa('loja')}</div></div>`;
+const efVerMiolo=sobe=>`${T('estoque.ver','Ver')} <b${sobe?' class="sobe"':''}>${fmt(totalEst)}</b> ${plVeic(totalEst)}`;
+const efX=()=>`<button type="button" class="ef-x" data-acao="fechar" aria-label="Fechar">${ic(I_X,18)}</button>`;
+// a gaveta dos filtros (ordem=true: a folha da ordem, no celular). Fica fora da página (#app), então desenhar a página de novo não a fecha
+function abrirFiltros(ordem){
+  fecharDrop();fecharFiltros(true);
+  Object.assign(EF,{aberto:ordem?'ordem':'filtros',cx:'',q:'',saindo:false,novo:false,mudou:''});
+  abrirFiltros.dono=document.activeElement;
+  const capa=document.createElement('div');capa.id='efCapa';
+  const rot=ordem?TX('estoque.ordenar-por','Ordenar por'):TX('estoque.filtros','Filtros');
+  capa.innerHTML=`<div class="ef-veu entra" data-acao="fechar"></div><div class="ef-gaveta entra${ordem?' ef-ordem':''}" role="dialog" aria-modal="true" aria-label="${rot}">`
+    +(ordem?`<header><h2>${T('estoque.ordenar-por','Ordenar por')}</h2>${efX()}</header><div class="ef-radios" role="radiogroup">${ORDENS.map(o=>`<button type="button" role="radio" aria-checked="${F.ord===o}" class="${F.ord===o?'on':''}" data-ord="${esc(o)}"><i></i>${esc(o)}</button>`).join('')}</div>`
+      :`<header><h2>${T('estoque.filtros','Filtros')}</h2>${efX()}</header><div class="ef-corpo">${efForm()}</div><footer><button type="button" class="ef-limpar-b" data-acao="limpar">${T('estoque.limpar-filtros','Limpar')}</button><button type="button" class="ef-ver" data-acao="fechar">${efVerMiolo()}</button></footer>`)+`</div>`;
+  document.body.appendChild(capa);document.body.classList.add('ef-on');
+  ligarGaveta(capa);
+  const x=capa.querySelector('.ef-x');if(x)x.focus({preventScroll:true});
+}
+function fecharFiltros(ja){
+  const capa=document.getElementById('efCapa');
+  Object.assign(EF,{aberto:'',cx:'',saindo:false});
+  if(!capa){document.body.classList.remove('ef-on');return;}
+  const dono=abrirFiltros.dono;abrirFiltros.dono=null;
+  if(ja||matchMedia('(prefers-reduced-motion: reduce)').matches){capa.remove();document.body.classList.remove('ef-on');if(!ja&&dono&&dono.isConnected)dono.focus({preventScroll:true});return;}
+  if(capa.classList.contains('sai'))return;
+  capa.classList.add('sai');capa.querySelectorAll('.ef-veu,.ef-gaveta').forEach(e=>{e.classList.remove('entra');e.classList.add('sai');});   // sai com movimento, como entrou
+  if(dono&&dono.isConnected&&dono.focus)dono.focus({preventScroll:true});
+  setTimeout(()=>{if(capa.isConnected)capa.remove();if(!document.getElementById('efCapa'))document.body.classList.remove('ef-on');},280);
+}
+// desenha de novo o miolo da gaveta (as caixas e as listas), sem perder a rolagem nem o campo em que se está escrevendo
+function pintarGaveta(){
+  const capa=document.getElementById('efCapa');if(!capa||EF.aberto!=='filtros'||capa.classList.contains('sai'))return;
+  const c=capa.querySelector('.ef-corpo');if(!c)return;
+  const at=document.activeElement,foco=at&&c.contains(at)&&at.dataset.id&&!at.readOnly?{id:at.dataset.id,s:at.selectionStart,e:at.selectionEnd}:null,st=c.scrollTop;
+  const h=efForm();if(c._h!==h){c.innerHTML=h;c._h=h;}
+  c.scrollTop=st;
+  const vb=capa.querySelector('.ef-ver'),b=vb&&vb.querySelector('b');if(vb&&(!b||b.textContent!==fmt(totalEst)))vb.innerHTML=efVerMiolo(!!b);
+  if(foco){const el=c.querySelector(`[data-id="${foco.id}"]`);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{if(foco.s!=null)el.setSelectionRange(foco.s,foco.e);}catch(_){}}}
+  EF.novo=false;EF.mudou='';
+}
+function verLista(){   // a lista aberta aparece inteira dentro da gaveta
+  const l=document.querySelector('#efCapa .ef-cx-lista:not(.sai)'),c=l&&l.closest('.ef-corpo');if(!c)return;
+  let y=0,e=l;while(e&&e!==c){y+=e.offsetTop;e=e.offsetParent;}
+  const fim=y+l.offsetHeight+12;
+  if(fim>c.scrollTop+c.clientHeight)c.scrollTo({top:fim-c.clientHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function verHl(){
+  const l=document.querySelector('#efCapa .ef-cx-lista:not(.sai)'),b=l&&l.querySelector('.hl');if(!b)return;
+  if(b.offsetTop<l.scrollTop)l.scrollTop=b.offsetTop-6;else if(b.offsetTop+b.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=b.offsetTop+b.offsetHeight-l.clientHeight+6;
+}
+function abrirCx(k){
+  Object.assign(EF,{cx:k,q:'',saindo:false,novo:true});
+  EF.i=Math.max(0,opcoesCx(k,'').findIndex(o=>o.on));
+  pintarGaveta();
+  const inp=document.querySelector(`#efCapa [data-efin="${k}"]`);if(inp&&comMouse()&&document.activeElement!==inp)inp.focus({preventScroll:true});
+  verLista();verHl();
+  const l=document.querySelector('#efCapa .ef-cx-lista.entra');if(l)l.addEventListener('animationend',verLista,{once:true});   // a entrada começa menor
+}
+function fecharCx(){
+  const k=EF.cx;if(!k||EF.saindo)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){EF.cx='';pintarGaveta();return;}
+  EF.saindo=true;pintarGaveta();
+  setTimeout(()=>{if(EF.cx===k&&EF.saindo){EF.cx='';EF.saindo=false;const l=document.querySelector('#efCapa .ef-cx-lista.sai');if(l)l.remove();}},150);
+}
+function escolherCx(k,v){
+  aplicarCx(k,v);EF.mudou=k;EF.q='';
+  const anima=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(anima)EF.saindo=true;else EF.cx='';
+  atualizarEstoque(true);
+  if(anima)setTimeout(()=>{if(EF.cx===k&&EF.saindo){EF.cx='';EF.saindo=false;const l=document.querySelector('#efCapa .ef-cx-lista.sai');if(l)l.remove();}},150);
+}
+function ligarGaveta(capa){
+  const g=capa.querySelector('.ef-gaveta');
+  // no toque, a caixa fechada abre a lista sem o teclado (o campo só aceita escrita com a lista aberta)
+  capa.addEventListener('pointerdown',e=>{const inp=e.target.closest&&e.target.closest('[data-efin]');if(inp&&inp.readOnly)e.preventDefault();});
+  capa.addEventListener('click',e=>{
+    const t=e.target;
+    if(EF.cx&&!EF.saindo&&!t.closest(`[data-cx="${EF.cx}"]`))fecharCx();   // tocar fora fecha a lista
+    const op=t.closest('.ef-cx-lista button[data-v]');if(op){escolherCx(op.closest('[data-cx]').dataset.cx,op.dataset.v);return;}
+    const lp=t.closest('[data-limpa]');if(lp){aplicarCx(lp.dataset.limpa,'');EF.mudou=lp.dataset.limpa;atualizarEstoque(true);return;}
+    const campo=t.closest('.ef-cx-campo');
+    if(campo){const k=campo.parentElement.dataset.cx;if(EF.cx===k&&!EF.saindo){if(t.closest('.ef-seta'))fecharCx();return;}abrirCx(k);return;}
+    const o=t.closest('[data-ord]');if(o){F.ord=o.dataset.ord;capa.querySelectorAll('[data-ord]').forEach(b=>{const on=b===o;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});atualizarEstoque(true);setTimeout(fecharFiltros,160);return;}
+    const a=t.closest('[data-acao]');if(a){if(a.dataset.acao==='fechar')fecharFiltros();else if(a.dataset.acao==='limpar')limparFiltros(false);}
   });
+  capa.addEventListener('focusin',e=>{const k=e.target.dataset&&e.target.dataset.efin;if(k&&EF.cx!==k&&!e.target.readOnly)e.target.select();});   // escrevendo direto, troca o que estava
+  capa.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.efin;if(!k)return;
+    if(EF.cx!==k||EF.saindo)Object.assign(EF,{cx:k,novo:true,saindo:false});
+    EF.q=e.target.value;EF.i=0;pintarGaveta();verLista();});
+  capa.addEventListener('keydown',e=>{
+    const t=e.target,k=t.dataset&&t.dataset.efin;
+    if(k){const ab=EF.cx===k&&!EF.saindo;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!ab){abrirCx(k);return;}EF.i=Math.max(0,Math.min(EF.ops.length-1,EF.i+(e.key==='ArrowDown'?1:-1)));pintarGaveta();verHl();return;}
+      if(e.key==='Enter'){e.preventDefault();if(!ab){abrirCx(k);return;}const o=EF.ops[EF.i];if(o)escolherCx(k,o.v);return;}
+      if(e.key==='Escape'&&ab){e.preventDefault();e.stopPropagation();fecharCx();return;}
+      if(e.key==='Tab'&&ab){EF.cx='';EF.saindo=false;pintarGaveta();}
+    }
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fecharFiltros();return;}
+    if(e.key==='Tab'){   // o Tab fica dentro da gaveta
+      const fs=[...g.querySelectorAll('button:not([tabindex="-1"]),input')].filter(x=>x.offsetParent!==null);if(!fs.length)return;
+      const i=fs.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===fs.length-1){e.preventDefault();fs[e.shiftKey?fs.length-1:0].focus();}
+    }
+  });
+  // no celular, a folha desce com o dedo, puxada pelo topo
+  const h=g.querySelector('header');let y0=null,dy=0,t0=0;
+  h.addEventListener('touchstart',e=>{if(!cel()||e.target.closest('button'))return;y0=e.touches[0].clientY;dy=0;t0=performance.now();g.style.transition='none';},{passive:true});
+  h.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);g.style.transform=dy?`translateY(${dy}px)`:'';},{passive:true});
+  h.addEventListener('touchend',()=>{if(y0==null)return;const vel=dy/Math.max(1,performance.now()-t0);y0=null;
+    if(dy>90||vel>.6){g.style.transition='';fecharFiltros();}else{g.style.transition='transform .25s var(--ease)';g.style.transform='';}});
 }
 // anúncio no estilo do modelo: etiqueta com o modelo e o ano; com o mouse, o nome completo, a seta e o que não está no nome
 const SETA='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
@@ -2888,14 +3283,14 @@ addEventListener('scroll',()=>{if(pagAtual!=='estoque'||contaPedida)return;conta
 function estoque(){
   return `<div class="gl dark fix" style="min-height:100vh;display:flex;flex-direction:column">${LUZ}
  ${hd()}
- <div class="wrap est-wrap" style="padding-top:26px;padding-bottom:28px">
+ <div class="wrap est-wrap" style="padding-top:26px;padding-bottom:14px">
    <div class="est-top">
      <div class="kick c so-desk">${T('estoque.chamada','Nosso estoque')}</div>
      <h2 aria-level="1">${T('estoque.titulo','O maior estoque de automóveis do Brasil em uma única rua')}</h2>
    </div>
-   <div class="est-f">${filtroLinha()}</div>
+   <div class="est-f">${efTopo()}</div>
  </div>
- <section class="est-lista"><div class="wrap"><div id="mos"></div><div id="mais" style="height:1px"></div></div></section>
+ <section class="est-lista"><div class="wrap"><div class="ef-res" id="efRes"></div><div id="mos"></div><div id="mais" style="height:1px"></div></div></section>
  <div class="est-cont-a"><div class="est-cont" id="ecC"><button type="button" class="ec-pg ec-ant" aria-label="Página anterior" onclick="irPagina(-1)">${ic('<path d="m15 18-6-6 6-6"/>',18)}</button><span>${ic(ICONES.estoque,18)}<span><b id="ecN">1</b> ${T('estoque.contador','de')} <span id="ecT">${fmt(Math.min(filtrar().length,(pagEst+1)*PAG))}</span></span></span><button type="button" class="ec-pg ec-prox" aria-label="Próxima página" onclick="irPagina(1)">${ic('<path d="m9 18 6-6-6-6"/>',18)}</button></div></div>
 </div>${rodape()}`;}
 // título do estoque numa linha só: se um texto editado não couber, a letra diminui até caber
@@ -2903,7 +3298,7 @@ function caberTitulo(){const h=document.querySelector('.est-top h2');if(!h)retur
   const s=h.scrollWidth,c=h.clientWidth;if(s>c+1)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*c/s+'px';}
 function depoisEstoque(){
   caberTitulo();document.fonts.ready.then(()=>{if(pagAtual==='estoque')caberTitulo();});
-  pintarAnuncios();
+  pintarAnuncios();pintarTopoFiltro(true);if(EF.aberto==='filtros')pintarGaveta();
   const s=document.getElementById('mais');
   new IntersectionObserver(es=>{if(es[0].isIntersecting)maisAnuncios();},{rootMargin:'600px'}).observe(s);
 }
@@ -2941,10 +3336,10 @@ function abrirFiltro(k){
   d.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>setF(k,b.dataset.v));
   document.body.appendChild(d);
 }
-function setF(k,v){F[k]=v;if(k==='marca')F.modelo='';mostrar=LOTE;pagEst=0;fecharDrop();render(false);
+function setF(k,v){F[k]=v;mostrar=LOTE;pagEst=0;fecharDrop();atualizarEstoque(true);
   if(pelaTecla){const b=document.getElementById('fp-'+k);if(b)b.focus({preventScroll:true});}}   // pelo teclado, o foco volta ao filtro
 // filtros, busca e ordem zeram quando se troca de página (pedido do Luiz, 30/09/2026); abrindo um carro e voltando, continuam
-function zerarFiltros(){FILTROS.forEach(f=>F[f[0]]='');F.q='';F.ord=ORDENS[0];buscando=false;mostrar=LOTE;pagEst=0;}
+function zerarFiltros(){Object.assign(F,{marca:'',modelo:'',anoDe:0,anoAte:0,precoDe:0,precoAte:0,loja:'',cambio:'',comb:'',q:'',ord:ORDENS[0]});mostrar=LOTE;pagEst=0;fecharFiltros(true);}
 function estoqueDaLoja(n){zerarFiltros();F.loja=n;go('estoque',n);}   // "Estoque da loja": só a loja, sem os filtros de antes (endereço /estoque?loja=)
 // Estoque pelo menu ou por um link: o estoque geral, sem filtros e com outros carros na frente (pedido do Luiz, 07/10/2026)
 function estoqueNovo(){zerarFiltros();if(V.length)V=intercalar(V);go('estoque');}
@@ -4224,7 +4619,7 @@ function salvarPos(){guardarPos();try{Object.keys(POS).slice(0,-60).forEach(k=>d
 addEventListener('pagehide',salvarPos);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salvarPos();});
 function voltarComo(p){   // o estado guardado da página, antes de desenhá-la de novo
-  if(pagAtual==='estoque'&&p.f){Object.assign(F,p.f);mostrar=Math.max(LOTE,p.m||LOTE);pagEst=p.pe||0;buscando=!!F.q;}
+  if(pagAtual==='estoque'&&p.f){zerarFiltros();Object.keys(F).forEach(k=>{if(p.f[k]!=null&&typeof p.f[k]===typeof F[k])F[k]=p.f[k];});mostrar=Math.max(LOTE,p.m||LOTE);pagEst=p.pe||0;}   // só os campos de hoje (o guardado antes de 01/12/2026 tinha ano e preço em texto)
   if(pagAtual==='associados'){rolarAssoc=false;if(p.cat)catAssoc=p.cat;}
   if(p.cp)catPub=p.cp;
 }
@@ -4237,15 +4632,14 @@ function irPara(y){
   irPara.r=requestAnimationFrame(passo);
 }
 function render(topo){
-  fecharDrop();fecharFoto(true);
-  const filtrosAntes=pagAtual==='estoque'&&document.querySelector('#app .fbar')?medirFiltros():null;   // mesma página: os filtros mudam de tamanho sem pular
+  fecharDrop();fecharFoto(true);if(pagAtual!=='estoque')fecharFiltros(true);
   if(roEtq)roEtq.disconnect();
   const app=document.getElementById('app'),velhos=pagAtual===render.pg?[...app.querySelectorAll('video.luz')]:[];
   if(olhoVideo)app.querySelectorAll('video.luz').forEach(v=>{olhoVideo.unobserve(v);v._luz=0;});   // os que saem da página deixam de ser vigiados
   app.innerHTML=VIEWS[pagAtual]();render.pg=pagAtual;
   // a mesma página desenhada de novo (filtro, outro carro, modo de edição) fica com os vídeos que já estavam tocando: o fundo não recomeça
   const novos=[...app.querySelectorAll('video.luz')];if(velhos.length&&velhos.length===novos.length)novos.forEach((v,i)=>v.replaceWith(velhos[i]));
-  if(pagAtual==='estoque'){depoisEstoque();if(filtrosAntes){animarFiltros(filtrosAntes);const m=document.getElementById('mos');if(m)m.classList.add('troca');}}
+  if(pagAtual==='estoque')depoisEstoque();
   if(pagAtual==='veiculo')depoisVeiculo();
   if(pagAtual==='associados'&&selAssoc)mostrarLoja();
   if(pagAtual==='associar')bnfGira();
