@@ -59,24 +59,38 @@
   document.addEventListener('dragstart', e => { if (!e.defaultPrevented) interno = true; });
   document.addEventListener('dragend', () => { interno = false; });
   const comArquivo = e => !interno && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
-  function mostrar(inp) {
+  // o ícone: a foto, ou, no campo que recebe fotos e vídeos (data-midia), um ícone só para os dois, o quadro da foto com o play no canto
+  // (pedido do Luiz, 01/12/2026: "um ícone que atenda aos 2"; o mesmo IC.midia do painel)
+  const ICONE_FOTO = '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 7"/>';
+  const ICONE_MIDIA = '<path d="M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 16 4.3-4.3a1.6 1.6 0 0 1 2.3 0L12 14"/><path d="M15.5 14.6v5.8a.6.6 0 0 0 .9.5l4.7-2.9a.6.6 0 0 0 0-1l-4.7-2.9a.6.6 0 0 0-.9.5z"/>';
+  // o que está sendo arrastado: o navegador mostra o tipo dos arquivos antes de soltar (sem isso, vale o texto do campo)
+  const tipos = e => {
+    const it = [...((e && e.dataTransfer && e.dataTransfer.items) || [])].filter(i => i.kind === 'file');
+    return { foto: it.some(i => /^image\//.test(i.type)), video: it.some(i => /^video\//.test(i.type)) };
+  };
+  let acesa = null;
+  function mostrar(inp, e) {
     if (!capa) { capa = document.createElement('div'); capa.className = 'fotos-solta'; capa.setAttribute('aria-hidden', 'true'); document.body.appendChild(capa); }
-    const t = inp.dataset.fotos || 'Solte as fotos aqui';
+    const midia = inp.hasAttribute('data-midia'), k = midia ? tipos(e) : {};
+    const t = midia && k.video && !k.foto ? 'Solte os vídeos aqui' : midia && k.foto && !k.video ? 'Solte as fotos aqui' : (inp.dataset.fotos || 'Solte as fotos aqui');
     if (capa.dataset.t !== t) {
       capa.dataset.t = t;
-      capa.innerHTML = '<div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 7"/></svg><span></span></div>';
+      capa.innerHTML = '<div><svg viewBox="0 0 24 24">' + (midia ? ICONE_MIDIA : ICONE_FOTO) + '</svg><span></span></div>';
       capa.querySelector('span').textContent = t;
     }
     if (!capa.classList.contains('on')) requestAnimationFrame(() => capa && capa.classList.add('on'));
+    // o lugar do campo acende enquanto o arquivo passa pela página (a página diz o que acende, com a classe fotos-recebe)
+    const a = areaDe(inp);
+    if (acesa !== a) { if (acesa) acesa.classList.remove('fotos-recebe'); acesa = a; if (a) a.classList.add('fotos-recebe'); }
   }
-  const esconder = () => { if (capa) capa.classList.remove('on'); };
+  const esconder = () => { if (capa) capa.classList.remove('on'); if (acesa) { acesa.classList.remove('fotos-recebe'); acesa = null; } };
   ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
     if (!comArquivo(e)) return;
     const inp = campo();
     if (!inp) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
-    mostrar(inp);
+    mostrar(inp, e);
     clearTimeout(tempo);
     tempo = setTimeout(esconder, 180);
   }));
