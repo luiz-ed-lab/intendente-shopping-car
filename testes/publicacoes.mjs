@@ -126,8 +126,9 @@ r = await post({ acao: 'salvar', pub: { titulo: 'X' }, fotos: [{ blob: '../segre
 r = await post({ acao: 'salvar', pub: { titulo: 'X' }, fotos: [{ blob: sha, ext: 'html' }] }); assert(r.code === 400, 'recusa extensão estranha');
 r = await post({ acao: 'excluir', id: gr.id }); assert(r.body.ok, 'exclui a de foto grande');
 
-// 23/11/2026: o vídeo (pedido do Luiz, "uma opção de vídeo no mural"): sobe aos pedaços (cada um vira um blob), a gravação manda a lista,
-// o robô .github/videos.py converte depois; trocar, tirar ou excluir apagam o MP4 e a capa do vídeo pronto
+// 23/11/2026 e 01/12/2026: o vídeo (pedidos do Luiz: "uma opção de vídeo no mural" e "junto com fotos e não separado, podendo ser organizado
+// junto com ele"): sobe aos pedaços (cada um vira um blob), a gravação manda as fotos e os vídeos na ordem ("midia"), e o robô
+// .github/videos.py converte depois; trocar, tirar ou excluir apagam o MP4 e a capa do vídeo pronto
 const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypmp42', 'latin1'), Buffer.from('resto-do-video')]);
 const commitsV = repo.commits.length;
 r = await post({ acao: 'parte', n: 0, parte: MP4.toString('base64') });
@@ -138,35 +139,43 @@ r = await post({ acao: 'parte', n: 3, parte: Buffer.from('meio do arquivo').toSt
 assert(r.body.ok, 'os pedaços do meio são só bytes');
 r = await post({ acao: 'parte', n: 1, parte: 'não é base64!' }); assert(r.code === 400, 'recusa pedaço que não é base64');
 r = await post({ acao: 'parte', n: 1, parte: 'A'.repeat(4e6 + 4) }); assert(r.code === 400, 'recusa pedaço maior que o envio aceita');
-const pA = 'c'.repeat(40), pB = 'd'.repeat(40);
-r = await post({ acao: 'salvar', pub: { titulo: 'Evento em vídeo', categoria: 'Eventos', data: '2026-11-23' }, video: { partes: [pA, pB], tamanho: 5600000, nome: 'IMG_0001.MOV' } });
-let pv = r.body.publicacao;
-assert(r.body.ok && /^2026-11-23-evento-em-video-v[a-z0-9]+$/.test(pv.video.id) && pv.video.partes.join() === [pA, pB].join() && pv.video.tamanho === 5600000 && pv.video.nome === 'IMG_0001.MOV',
-  'o vídeo entra esperando o robô, com os pedaços em ordem');
-assert(repo.arvore.tree.length === 1 && repo.arvore.tree[0].path === 'publicacoes.json', 'os pedaços não entram no site: só a lista muda');
-r = await post({ acao: 'salvar', pub: { titulo: 'X' }, video: { partes: ['../../segredo'] } }); assert(r.code === 400, 'recusa pedaço que não é um sha');
-r = await post({ acao: 'salvar', pub: { titulo: 'X' }, video: { partes: Array(81).fill(pA) } }); assert(r.code === 400, 'recusa vídeo com pedaços demais (mais de 200 MB)');
-r = await post({ acao: 'salvar', pub: { titulo: 'X' }, video: { partes: [] } }); assert(r.code === 400, 'recusa vídeo sem pedaços');
-// o robô terminou: o MP4 e a capa no site, e a publicação com o vídeo pronto
-const vid = pv.video.id, vsrc = `fotos-publicacoes/${vid}.mp4`, vposter = `fotos-publicacoes/${vid}.jpg`;
-const comRobo = lista().map(x => x.id === pv.id ? { ...x, video: { id: vid, src: vsrc, poster: vposter, w: 1080, h: 1920, dur: 42.5 } } : x);
-repo.arquivos['publicacoes.json'] = Buffer.from(JSON.stringify(comRobo, null, 2) + '\n').toString('base64');
-repo.arquivos[vsrc] = 'mp4'; repo.arquivos[vposter] = 'jpg';
-r = await post({ acao: 'salvar', pub: { id: pv.id, titulo: 'Evento em vídeo (editado)', categoria: 'Eventos', data: '2026-11-23' }, video: { manter: true }, fotos: [{ nova: fa }] });
-assert(r.body.publicacao.video.src === vsrc && (vsrc in repo.arquivos) && (vposter in repo.arquivos) && r.body.publicacao.fotos.length === 1, 'editar mantendo o vídeo: ele fica, e a foto nova entra junto');
-r = await post({ acao: 'salvar', pub: { id: pv.id, titulo: 'Evento em vídeo', categoria: 'Eventos', data: '2026-11-23' }, fotos: [] });
-assert(r.body.publicacao.video && r.body.publicacao.video.src === vsrc && (vsrc in repo.arquivos), 'sem dizer nada do vídeo (painel antigo), ele fica');
-r = await post({ acao: 'salvar', pub: { id: pv.id, titulo: 'Evento em vídeo', categoria: 'Eventos', data: '2026-11-23' }, video: { partes: [pB], tamanho: 10, nome: 'novo.mp4' } });
-assert(r.body.publicacao.video.partes && !(vsrc in repo.arquivos) && !(vposter in repo.arquivos) && r.body.publicacao.video.id !== vid, 'trocar o vídeo: o novo espera o robô e o MP4 e a capa do antigo saem do site');
-const vid2 = r.body.publicacao.video.id, vsrc2 = `fotos-publicacoes/${vid2}.mp4`, vposter2 = `fotos-publicacoes/${vid2}.jpg`;
-repo.arquivos['publicacoes.json'] = Buffer.from(JSON.stringify(lista().map(x => x.id === pv.id ? { ...x, video: { id: vid2, src: vsrc2, poster: vposter2, w: 1920, h: 1080, dur: 10 } } : x), null, 2) + '\n').toString('base64');
-repo.arquivos[vsrc2] = 'mp4'; repo.arquivos[vposter2] = 'jpg';
-r = await post({ acao: 'salvar', pub: { id: pv.id, titulo: 'Evento em vídeo', categoria: 'Eventos', data: '2026-11-23' }, video: null });
-assert(!r.body.publicacao.video && !(vsrc2 in repo.arquivos) && !(vposter2 in repo.arquivos), 'tirar o vídeo: ele sai da publicação e do site');
-repo.arquivos['publicacoes.json'] = Buffer.from(JSON.stringify(lista().map(x => x.id === pv.id ? { ...x, video: { id: vid2, src: vsrc2, poster: vposter2, w: 1920, h: 1080, dur: 10 } } : x), null, 2) + '\n').toString('base64');
-repo.arquivos[vsrc2] = 'mp4'; repo.arquivos[vposter2] = 'jpg';
+const pA = 'c'.repeat(40), pB = 'd'.repeat(40), pubV = { titulo: 'Evento em vídeo', categoria: 'Eventos', data: '2026-11-23' };
+r = await post({ acao: 'salvar', pub: pubV, midia: [{ nova: fa }, { video: { partes: [pA, pB], tamanho: 5600000, nome: 'IMG_0001.MOV' } }, { nova: fb }] });
+const pv = r.body.publicacao, fotoV1 = pv.midia && pv.midia[0].foto, fotoV2 = pv.midia && pv.midia[2].foto;
+assert(r.body.ok && pv.midia.length === 3 && fotoV1 && fotoV2 && /^2026-11-23-evento-em-video-v[a-z0-9]+$/.test(pv.midia[1].video.id) &&
+  pv.midia[1].video.partes.join() === [pA, pB].join() && pv.midia[1].video.tamanho === 5600000 && pv.midia[1].video.nome === 'IMG_0001.MOV',
+  'fotos e vídeo juntos, na ordem pedida: o vídeo entra esperando o robô, com os pedaços em ordem');
+assert(pv.fotos.join() === [fotoV1, fotoV2].join() && pv.foto === fotoV1, 'as fotos continuam em "fotos", na ordem (o robô dos rostos lê dali)');
+assert(repo.arvore.tree.filter(e => e.path !== 'publicacoes.json').length === 2, 'os pedaços do vídeo não entram no site: só as fotos e a lista');
+r = await post({ acao: 'salvar', pub: { titulo: 'X' }, midia: [{ video: { partes: ['../../segredo'] } }] }); assert(r.code === 400, 'recusa pedaço que não é um sha');
+r = await post({ acao: 'salvar', pub: { titulo: 'X' }, midia: [{ video: { partes: Array(81).fill(pA) } }] }); assert(r.code === 400, 'recusa vídeo com pedaços demais (mais de 200 MB)');
+r = await post({ acao: 'salvar', pub: { titulo: 'X' }, midia: [{ video: { partes: [] } }] }); assert(r.code === 400, 'recusa vídeo sem pedaços');
+r = await post({ acao: 'salvar', pub: { titulo: 'X' }, midia: [{ video: { id: '../../x' } }] }); assert(r.code === 400, 'recusa marca de vídeo estranha');
+r = await post({ acao: 'salvar', pub: { titulo: 'X' }, midia: [1, 2, 3, 4].map(() => ({ video: { partes: [pA] } })) }); assert(r.code === 400, 'até 3 vídeos por publicação');
+// o robô terminou: o MP4 e a capa no site, e o vídeo pronto no lugar dele na lista
+const comVideoPronto = (vid, w, h) => {
+  const src = `fotos-publicacoes/${vid}.mp4`, poster = `fotos-publicacoes/${vid}.jpg`;
+  repo.arquivos['publicacoes.json'] = Buffer.from(JSON.stringify(lista().map(x => x.id !== pv.id ? x : { ...x, midia: x.midia.map(m => m.video && m.video.id === vid ? { video: { id: vid, src, poster, w, h, dur: 12.5 } } : m) }), null, 2) + '\n').toString('base64');
+  repo.arquivos[src] = 'mp4'; repo.arquivos[poster] = 'jpg';
+  return [src, poster];
+};
+const vid1 = pv.midia[1].video.id, [vsrc, vposter] = comVideoPronto(vid1, 1080, 1920);
+r = await post({ acao: 'salvar', pub: { ...pubV, id: pv.id }, midia: [{ video: { id: vid1 } }, { caminho: fotoV1 }] });
+let pv2 = r.body.publicacao;
+assert(pv2.midia.length === 2 && pv2.midia[0].video.src === vsrc && pv2.midia[1].foto === fotoV1 && pv2.fotos.join() === fotoV1 && pv2.foto === fotoV1,
+  'reordenar: o vídeo pronto vira a capa e a foto que ficou vem depois');
+assert(!(fotoV2 in repo.arquivos) && (vsrc in repo.arquivos) && (vposter in repo.arquivos), 'a foto tirada sai do site; o vídeo pronto e a capa dele continuam');
+r = await post({ acao: 'salvar', pub: { ...pubV, id: pv.id }, midia: [{ caminho: fotoV1 }] });
+assert(!r.body.publicacao.midia && !(vsrc in repo.arquivos) && !(vposter in repo.arquivos) && r.body.publicacao.fotos.join() === fotoV1,
+  'tirar o vídeo: o MP4 e a capa saem do site, e a publicação volta a ter só as fotos');
+// o painel de antes mandava as fotos e o vídeo separados: ainda grava, com o vídeo no fim, e sem dizer nada do vídeo ele fica
+r = await post({ acao: 'salvar', pub: { ...pubV, id: pv.id }, fotos: [{ caminho: fotoV1 }], video: { partes: [pB], tamanho: 10, nome: 'novo.mp4' } });
+assert(r.body.publicacao.midia.length === 2 && r.body.publicacao.midia[0].foto === fotoV1 && r.body.publicacao.midia[1].video.partes, 'o painel de antes (fotos e vídeo separados) ainda grava: o vídeo vai para o fim');
+const vid2 = r.body.publicacao.midia[1].video.id, [vsrc2, vposter2] = comVideoPronto(vid2, 1920, 1080);
+r = await post({ acao: 'salvar', pub: { ...pubV, id: pv.id }, fotos: [{ caminho: fotoV1 }] });
+assert(r.body.publicacao.midia.some(m => m.video && m.video.id === vid2 && m.video.src === vsrc2) && (vsrc2 in repo.arquivos), 'o painel de antes, sem dizer nada do vídeo: ele fica');
 r = await post({ acao: 'excluir', id: pv.id });
-assert(r.body.ok && !(vsrc2 in repo.arquivos) && !(vposter2 in repo.arquivos), 'excluir a publicação apaga o vídeo e a capa junto com as fotos');
+assert(r.body.ok && !(vsrc2 in repo.arquivos) && !(vposter2 in repo.arquivos) && !(fotoV1 in repo.arquivos), 'excluir a publicação apaga as fotos, os vídeos e as capas');
 
 // o enquadramento pelos rostos (fotos.js): a foto anda até onde cabem mais rostos inteiros
 {

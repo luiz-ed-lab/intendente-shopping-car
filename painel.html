@@ -694,31 +694,27 @@ button.row:hover .row-tx b{color:var(--gold)}
 .pv span{display:block;margin-top:6px;font-size:12.5px;color:var(--mut)}
 .cm-b.ed-b{margin-top:24px}
 /* o vídeo da publicação (pedido do Luiz, 23/11/2026): sempre inteiro, no formato dele, em cima do azul com o próprio quadro desfocado em
-   volta (no cartão, na lista, na prévia e no editor). Enquanto o robô prepara, "Preparando o vídeo"; com erro, o aviso */
+   volta (no cartão, na lista, na prévia e entre as fotos do editor), com o play num círculo transparente e pequeno (01/12/2026). Enquanto o
+   robô prepara, "Preparando o vídeo"; com erro, o aviso */
 .vcapa{position:absolute;inset:0;overflow:hidden;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#CFD9E8}
 .vcapa .vc-fundo{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(16px) brightness(.5) saturate(1.15)}
 .vcapa .vc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.vcapa .vc-play{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,9,26,.5);border:1px solid rgba(255,255,255,.4);color:#fff}
-.vcapa .vc-play .ic{width:18px;height:18px;margin-left:3px}
+.vcapa .vc-play{position:relative;z-index:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.92);color:#fff;filter:drop-shadow(0 1px 6px rgba(0,9,26,.55))}
+.vcapa .vc-play .ic{width:13px;height:13px;margin-left:2px}
 .vcapa .vc-dur{position:absolute;z-index:1;right:10px;bottom:10px;padding:5px 8px;border-radius:99px;background:rgba(0,9,26,.72);color:#fff;font:600 11px/1 var(--f2);font-variant-numeric:tabular-nums}
 .vcapa .vc-st{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:99px;background:rgba(0,9,26,.74);font:600 12px/1 var(--f2);color:#fff;white-space:nowrap}
 .vcapa .vc-st.erro{background:#9A2F22}
 .vc-gira{width:13px;height:13px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.28);border-top-color:var(--gold3);animation:gira .9s linear infinite}
-.pr-f .vcapa .vc-play,.pv-f .vcapa .vc-play{width:28px;height:28px}
-.pr-f .vcapa .vc-play .ic,.pv-f .vcapa .vc-play .ic{width:12px;height:12px;margin-left:2px}
+.pr-f .vcapa .vc-play,.pv-f .vcapa .vc-play,.ed-f .vcapa .vc-play{width:22px;height:22px;border-width:1.2px}
+.pr-f .vcapa .vc-play .ic,.pv-f .vcapa .vc-play .ic,.ed-f .vcapa .vc-play .ic{width:9px;height:9px;margin-left:1px}
 .pr-f .vcapa .vc-dur,.pv-f .vcapa .vc-dur{display:none}
-.pr-f .vcapa .vc-st,.pv-f .vcapa .vc-st{padding:5px 8px;font-size:10.5px;gap:5px}
-.pr-f .vcapa .vc-st .vc-gira,.pv-f .vcapa .vc-st .vc-gira{display:none}
+.ed-f .vcapa .vc-dur{right:5px;bottom:5px;padding:3px 6px;font-size:9.5px}
+.pr-f .vcapa .vc-st,.pv-f .vcapa .vc-st,.ed-f .vcapa .vc-st{padding:5px 8px;font-size:10.5px;gap:5px}
+.pr-f .vcapa .vc-st .vc-gira,.pv-f .vcapa .vc-st .vc-gira,.ed-f .vcapa .vc-st .vc-gira{display:none}
 .pv-f{position:relative;overflow:hidden}
-/* no editor: o vídeo escolhido (a capa inteira, a duração e o tamanho) ou o botão de escolher, embaixo das fotos */
-.ed-video{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ed-v{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px var(--gold2)}
-.ed-v .x{position:absolute;z-index:2;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(0,9,26,.78);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s}
-.ed-v .x:hover{background:#9A2F22}
-.ed-vi{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;font-size:12.5px;line-height:1.35;color:#AFC0D6}
-.ed-vi b{color:#fff;font:500 14px/1.3 var(--f1);overflow-wrap:anywhere}
-.ed-vi .erro{color:#F2A49A}
-.ed-mais.vid{aspect-ratio:auto;min-height:62px;flex-direction:row;gap:8px;grid-column:1/-1}
+/* no editor, o vídeo é mais um quadro entre as fotos (pedido do Luiz, 01/12/2026), com a capa inteira; a etiqueta Capa e o x ficam por cima */
+.ed-f.vid{overflow:hidden;background:var(--navy)}
+.ed-f em,.ed-f .x{z-index:2}
 
 /* ===== menu: a barra em pílula do site, fixa embaixo. Como no site, a parte aberta mostra o nome, e o mouse em cima de outra abre o
    nome dela também (pedido do Luiz, 20/10/2026) ===== */
@@ -2421,13 +2417,18 @@ const FOTO_LOCAL={};
 // as fotos da publicação: cada uma é a que já está no site ({caminho}) ou uma nova ({nova: data URI}); a primeira é a capa
 let pubFiltro='Todas',pubEdit=null,pubFotos=[],pubCat=CATS_PUB[0],pubDest=false,pubsProntas=false;
 const MAX_FOTOS_PUB=8;
-// o vídeo da publicação (pedido do Luiz, 23/11/2026: "uma opção de vídeo no mural", com o vídeo sempre inteiro): um por publicação.
-// { existente } é o gravado (pronto, preparando ou com erro); { arquivo, dur, w, h, capa } é o escolhido agora. Ele sobe aos pedaços, e o
-// robô do GitHub (.github/videos.py) converte e tira a capa: até lá, a publicação fica fora do site e aqui aparece "Preparando o vídeo"
-let pubVideo=null;
-const MAX_VIDEO_PUB=200e6,MAX_DUR_VIDEO=180,PARTE_VIDEO=2.8e6;
-const VIDEO_LOCAL={};   // a capa do vídeo que acabou de subir (id da publicação → imagem), até o robô terminar
-const videoPendente=p=>!!(p&&p.video&&p.video.partes);
+// fotos e vídeos juntos (pedidos do Luiz: o vídeo no mural em 23/11/2026, sempre inteiro; e, em 01/12/2026, "junto com fotos e não separado,
+// podendo ser organizado junto com ele"): pubFotos tem os dois, na ordem, e o primeiro é a capa. A foto é { caminho } (já no site) ou { nova }
+// (com a marca { blob, ext } depois de subir); o vídeo é { video } (o gravado: pronto, preparando ou com erro) ou { arquivo, dur, w, h, capa }
+// (o escolhido agora, que sobe aos pedaços). O robô do GitHub (.github/videos.py) converte cada vídeo e tira a capa: até lá, a publicação
+// fica fora do site e o cartão mostra "Preparando o vídeo"
+const MAX_VIDEO_PUB=200e6,MAX_DUR_VIDEO=180,PARTE_VIDEO=2.8e6,MAX_VIDEOS_PUB=3;
+const VIDEO_LOCAL={};   // a capa tirada aqui de cada vídeo que acabou de subir (id do vídeo → imagem), até o robô terminar
+const ehVideoArq=f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|3gp)$/i.test(f.name);
+// as fotos e os vídeos de uma publicação gravada, na ordem ("midia" só existe com vídeo; o "video" sozinho é o formato da primeira versão)
+const midiaDaPub=p=>Array.isArray(p.midia)&&p.midia.length?p.midia.map(m=>m&&m.foto?{caminho:m.foto}:m&&m.video?{video:m.video}:null).filter(Boolean)
+  :[...(p.video?[{video:p.video}]:[]),...fotosDaPub(p).map(c=>({caminho:c}))];
+const videoPendente=p=>midiaDaPub(p).some(m=>m.video&&m.video.partes);
 const durTxt=s=>{s=Math.round(Number(s)||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const mbTxt=b=>(b/1e6).toLocaleString('pt-BR',{maximumFractionDigits:b<1e7?1:0})+' MB';
 const IC_PLAY='<path d="M7 4.8v14.4L19 12z" fill="currentColor" stroke="none"/>';
@@ -2439,8 +2440,9 @@ function capaVideo(v,capa){
   if(v.partes)return `<div class="vcapa">${fundo}<span class="vc-st"><i class="vc-gira"></i>Preparando o vídeo</span></div>`;
   return `<div class="vcapa">${fundo}<span class="vc-play">${sv(IC_PLAY)}</span>${v.dur?`<span class="vc-dur">${durTxt(v.dur)}</span>`:''}</div>`;
 }
-const midiaPub=(p,f)=>p.video?capaVideo(p.video,VIDEO_LOCAL[p.id]):f?imgPub(f):sv(IC.foto);
-const infoVideoPub=p=>p.video?(p.video.dur?` · vídeo de ${durTxt(p.video.dur)}`:' · vídeo'):'';
+// a capa no cartão e na lista: o primeiro item (a foto ou o vídeo, inteiro)
+const midiaPub=p=>{const m=midiaDaPub(p)[0];return !m?sv(IC.foto):m.video?capaVideo(m.video,VIDEO_LOCAL[m.video.id]):imgPub(FOTO_LOCAL[m.caminho]||m.caminho);};
+const infoVideoPub=p=>{const vs=midiaDaPub(p).filter(m=>m.video);return !vs.length?'':vs.length>1?` · ${vs.length} vídeos`:vs[0].video.dur?` · vídeo de ${durTxt(vs[0].video.dur)}`:' · vídeo';};
 const fotoPub=p=>p.foto?(FOTO_LOCAL[p.foto]||p.foto):'';
 const fotosDaPub=p=>Array.isArray(p.fotos)&&p.fotos.length?p.fotos:(p.foto?[p.foto]:[]);
 const srcFotoPub=f=>f.nova||FOTO_LOCAL[f.caminho]||f.caminho;
@@ -2448,12 +2450,15 @@ const srcFotoPub=f=>f.nova||FOTO_LOCAL[f.caminho]||f.caminho;
 const trechoPub=p=>{const t=String(p.texto||'').replace(/\s+/g,' ').trim();return t.length>160?t.slice(0,160).replace(/\s+\S*$/,'')+'…':t;};
 // a foto com o recorte automático (enquadrar, em fotos.js: a foto anda até a melhor parte dela)
 const imgPub=f=>`<img src="${esc(f)}" alt="" loading="lazy" data-foco onload="window.enquadrar&&enquadrar(this)">`;
-const etiquetasPub=p=>p.destaque||p.exemplo?`<div class="pc-tags">${p.destaque?'<span class="pl ouro sem">Destaque</span>':''}${p.exemplo?'<span class="pl cinza sem">Exemplo</span>':''}</div>`:'';
+// as etiquetas em cima da capa: Destaque, Exemplo e, com algum vídeo ainda sendo preparado (a publicação fica fora do site até ele ficar
+// pronto) ou com erro, o aviso, mesmo quando a capa é uma foto
+const etiquetasPub=p=>{const vs=midiaDaPub(p).slice(1).filter(m=>m.video).map(m=>m.video),prep=vs.some(v=>v.partes),erro=vs.some(v=>v.erro);   // a capa já mostra o próprio aviso
+  return p.destaque||p.exemplo||prep||erro?`<div class="pc-tags">${p.destaque?'<span class="pl ouro sem">Destaque</span>':''}${p.exemplo?'<span class="pl cinza sem">Exemplo</span>':''}${prep?'<span class="pl cinza sem">Preparando o vídeo</span>':''}${erro?'<span class="pl erro sem">Vídeo com erro</span>':''}</div>`:'';};
 // os cartões têm todos o mesmo tamanho (pedido do Luiz, 31/10/2026): as etiquetas ficam em cima da foto, o título em até duas linhas e o
 // texto em duas, com o lugar delas guardado mesmo quando são mais curtos
 function cartaoPub(p){const f=fotoPub(p),n=fotosDaPub(p).length,tr=trechoPub(p);
   return `<article class="pc" data-k="${esc(p.id)}">
-    <div class="pc-f">${midiaPub(p,f)}${etiquetasPub(p)}</div>
+    <div class="pc-f">${midiaPub(p)}${etiquetasPub(p)}</div>
     <div class="pc-b"><div class="pc-k"><b>${esc(p.categoria)}</b> · ${dataLonga(p.data)}${n>1?` · ${n} fotos`:''}${infoVideoPub(p)}</div><h3>${esc(p.titulo||'Título da publicação')}</h3><p>${esc(tr)}</p></div>
     <div class="pc-a"><a class="lk" href="/publicacoes/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Ver no site${sv(IC.fora,'sm')}</a>
      <div class="pc-ed"><button type="button" class="pc-x" title="Excluir" aria-label="Excluir a publicação" onclick="excluirPub('${p.id}')">${sv(IC.lixo,'sm')}</button><button type="button" class="pc-e" title="Editar" aria-label="Editar a publicação" onclick="abrirPub('${p.id}')">${sv(IC.lapis,'sm')}</button></div></div>
@@ -2462,7 +2467,7 @@ function cartaoPub(p){const f=fotoPub(p),n=fotosDaPub(p).length,tr=trechoPub(p);
 // as etiquetas e as ações. A escolha fica guardada no aparelho, como a de Veículos
 function linhaPub(p){const f=fotoPub(p),n=fotosDaPub(p).length;
   return `<article class="prow" data-k="${esc(p.id)}">
-    <div class="pr-f">${midiaPub(p,f)}</div>
+    <div class="pr-f">${midiaPub(p)}</div>
     <div class="pr-c"><div class="pc-k"><b>${esc(p.categoria)}</b> · ${dataLonga(p.data)}${n>1?` · ${n} fotos`:''}${infoVideoPub(p)}</div><h3>${esc(p.titulo||'Título da publicação')}</h3></div>
     <div class="pr-t">${etiquetasPub(p)}</div>
     <a class="lk" href="/publicacoes/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Ver no site${sv(IC.fora,'sm')}</a>
@@ -2528,8 +2533,7 @@ function editorPub(p){
      <label class="cp ed-txt"><span>Texto</span><textarea id="pTexto" rows="2" oninput="crescerTexto(this)">${esc(p?p.texto||'':'')}</textarea></label>
     </div>
     <div class="ed-lado">
-     <div class="cp"><span>Fotos</span><div class="ed-fotos" id="pFotos" data-ordem="moverFotoPub"></div><input type="file" id="pFoto" accept="image/*" multiple hidden data-fotos="Solte as fotos ou o vídeo da publicação aqui" onchange="lerFotosPub(this)"></div>
-     <div class="cp"><span>Vídeo</span><div class="ed-video" id="pVideo"></div><input type="file" id="pVid" accept="video/*,.mov,.mp4,.m4v,.webm" hidden data-video onchange="lerVideoPub(this)"></div>
+     <div class="cp"><span>Fotos e vídeos</span><div class="ed-fotos" id="pFotos" data-ordem="moverFotoPub"></div><input type="file" id="pFoto" accept="image/*,video/*,.mov,.mp4,.m4v,.webm" multiple hidden data-midia data-fotos="Solte as fotos e os vídeos da publicação aqui" onchange="lerFotosPub(this)"></div>
      <div class="ed-prev"><span>Como aparece no site</span><div id="pPrev"></div></div>
     </div>
    </div>
@@ -2546,16 +2550,15 @@ function abrirPub(id){
       if(!b.hidden)fecharBloco(b);
       let card=g.querySelector(`:scope>[data-k="${CSS.escape(p.id)}"]`);
       if(!card){pubFiltro='Todas';renderPubs();card=g.querySelector(`:scope>[data-k="${CSS.escape(p.id)}"]`);if(!card)return;}
-      pubEdit=p.id;pubFotos=fotosDaPub(p).map(c=>({caminho:c}));pubCat=CATS_PUB.includes(p.categoria)?p.categoria:CATS_PUB[0];pubDest=!!p.destaque;
-      pubVideo=p.video?{existente:p.video}:null;
+      pubEdit=p.id;pubFotos=midiaDaPub(p);pubCat=CATS_PUB.includes(p.categoria)?p.categoria:CATS_PUB[0];pubDest=!!p.destaque;
       if(MMODO==='lista')abrirCamada(g,card,editorPub(p),true);else abrirCamada(g,card,editorPub(p),true,ancoraGrade(g,card));
-      pintarFotosPub();pintarVideoPub();crescerTexto($('pTexto'));
+      pintarFotosPub();crescerTexto($('pTexto'));
       return;
     }
     if(pubEdit&&b.hidden){abrirCamada(g,null,'');pubEdit=null;}   // fecha o que estava editando embaixo
     if(!b.hidden){$('pTitulo').focus();return;}
-    pubEdit=null;pubFotos=[];pubCat=CATS_PUB[0];pubDest=false;pubVideo=null;
-    b.innerHTML=editorPub(null);pintarFotosPub();pintarVideoPub();
+    pubEdit=null;pubFotos=[];pubCat=CATS_PUB[0];pubDest=false;
+    b.innerHTML=editorPub(null);pintarFotosPub();
     abrirBloco(b);
     if(scrollY>0)scrollTo({top:0,behavior:reduz()?'auto':'smooth'});setTimeout(()=>{const t=$('pTitulo');if(t)t.focus({preventScroll:true});},360);
   });
@@ -2567,39 +2570,20 @@ function fecharPub(){
   fecharBloco($('pubEd'));pubEdit=null;
 }
 // a prévia: a publicação como aparece na lista do site (a capa pequena, a categoria, o título e a data)
-function prevPub(){const box=$('pPrev');if(!box)return;const capa=pubFotos[0]?srcFotoPub(pubFotos[0]):'';
-  // com vídeo, a capa da lista do site é a do vídeo, inteira
-  const vid=pubVideo?capaVideo(pubVideo.existente||{dur:pubVideo.dur},pubVideo.capa||(pubEdit&&VIDEO_LOCAL[pubEdit])):'';
+function prevPub(){const box=$('pPrev');if(!box)return;const m=pubFotos[0];
+  // a capa da lista do site é o primeiro item: a foto ou o vídeo, inteiro
+  const vid=m&&(m.video||m.arquivo)?capaVideo(m.video||{dur:m.dur},m.capa||(m.video&&VIDEO_LOCAL[m.video.id])):'',capa=m&&!vid?srcFotoPub(m):'';
   box.innerHTML=`<div class="pv"><div class="pv-f"${capa&&!vid?` style="background-image:url('${esc(capa)}')"`:''}>${vid||(capa?'':sv(IC.foto))}</div><div><small>${esc(pubCat)}</small><b>${esc($('pTitulo').value.trim()||'Título da publicação')}</b><span>${dataLonga($('pData').value||hojeISO())}${pubDest?' · Destaque':''}</span></div></div>`;}
 // as fotos pequenas: tocada, uma foto vira a capa; o x tira a foto
 function pintarFotosPub(){
   const b=$('pFotos');if(!b)return;
-  b.innerHTML=pubFotos.map((f,i)=>`<div class="ed-f${i?'':' capa'}" data-i="${i}" style="background-image:url('${esc(srcFotoPub(f))}')"${i?` role="button" tabindex="0" title="Fazer desta a capa" aria-label="Foto ${i+1}: fazer desta a capa" onclick="capaPub(${i})" onkeydown="if(event.key==='Enter')capaPub(${i})"`:''}>${i?'':'<em>Capa</em>'}<button type="button" class="x" data-x aria-label="Tirar a foto" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`).join('')
-    +(pubFotos.length<MAX_FOTOS_PUB?`<label class="ed-mais" for="pFoto">${sv(IC.foto)}<span>${pubFotos.length?'Mais fotos':'Escolher fotos'}</span></label>`:'');
+  b.innerHTML=pubFotos.map((f,i)=>{
+    const vid=f.video||f.arquivo?capaVideo(f.video||{dur:f.dur},f.capa||(f.video&&VIDEO_LOCAL[f.video.id])):'',nome=vid?'Vídeo':'Foto';
+    return `<div class="ed-f${i?'':' capa'}${vid?' vid':''}" data-i="${i}"${vid?'':` style="background-image:url('${esc(srcFotoPub(f))}')"`}${i?` role="button" tabindex="0" title="Fazer a capa" aria-label="${nome} ${i+1}: fazer a capa" onclick="capaPub(${i})" onkeydown="if(event.key==='Enter')capaPub(${i})"`:''}>${vid}${i?'':'<em>Capa</em>'}<button type="button" class="x" data-x aria-label="Tirar ${vid?'o vídeo':'a foto'}" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`;}).join('')
+    +(pubFotos.length<MAX_FOTOS_PUB?`<label class="ed-mais" for="pFoto">${sv(IC.foto)}<span>${pubFotos.length?'Adicionar':'Escolher fotos e vídeos'}</span></label>`:'');
   prevPub();
 }
 function capaPub(i){const [f]=pubFotos.splice(i,1);pubFotos.unshift(f);pintarFotosPub();}
-// o vídeo no editor: o escolhido (a capa inteira, a duração e o tamanho) ou o botão de escolher
-function pintarVideoPub(){
-  const b=$('pVideo');if(!b)return;
-  const v=pubVideo;
-  if(!v){b.innerHTML=`<label class="ed-mais vid" for="pVid">${sv('<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>')}<span>Escolher vídeo</span></label>`;prevPub();return;}
-  const e=v.existente,linha=e?(e.erro?`<span class="erro">${esc(e.erro)}</span>`:e.partes?'Preparando o vídeo. Leva uns dois minutos depois de salvar.':`${durTxt(e.dur)} · no site`)
-    :`${v.dur?durTxt(v.dur)+' · ':''}${mbTxt(v.arquivo.size)}${v.capa?'':'<br>A prévia não abre neste navegador, mas o vídeo é convertido depois de salvar.'}`;
-  b.innerHTML=`<div class="ed-v">${capaVideo(e||{dur:v.dur},v.capa||(pubEdit&&VIDEO_LOCAL[pubEdit]))}<button type="button" class="x" aria-label="Tirar o vídeo" onclick="pubVideo=null;pintarVideoPub()">${sv(IC.x,'sm')}</button></div>
-    <div class="ed-vi"><b>${esc(e?'Vídeo da publicação':v.arquivo.name)}</b><span>${linha}</span></div>`;
-  prevPub();
-}
-// o arquivo escolhido: até 200 MB e 3 minutos. A duração, o tamanho e a capa vêm do próprio navegador; o vídeo que ele não abre (o HEVC
-// do iPhone no Chrome) sobe do mesmo jeito, e o robô converte
-async function lerVideoPub(input){
-  const f=input.files&&input.files[0];input.value='';if(!f)return;
-  if(!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|webm|mkv|3gp)$/i.test(f.name)){toast('Escolha um arquivo de vídeo');return;}
-  if(f.size>MAX_VIDEO_PUB){toast('O vídeo passa de 200 MB. Grave em 1080p ou corte um trecho');return;}
-  const info=await lerInfoVideo(f);
-  if(info.dur&&info.dur>MAX_DUR_VIDEO+1){toast('O vídeo passa de 3 minutos. Corte um trecho');return;}
-  pubVideo={arquivo:f,...info};pintarVideoPub();
-}
 function lerInfoVideo(f){return new Promise(ok=>{
   const u=URL.createObjectURL(f),v=document.createElement('video');let fim=false;
   const acaba=r=>{if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);v.removeAttribute('src');try{v.load();}catch(e){}ok(r);};
@@ -2614,10 +2598,10 @@ function lerInfoVideo(f){return new Promise(ok=>{
 const base64De=b=>new Promise((ok,erro)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).slice(String(r.result).indexOf(',')+1));r.onerror=erro;r.readAsDataURL(b);});
 // o vídeo sobe aos pedaços de 2,8 MB, um por vez; cada um vira um blob no GitHub. No máximo uns 75 por minuto (o GitHub aceita 80), e o
 // pedaço que falha é tentado de novo
-async function subirVideoPub(bt){
-  const f=pubVideo.arquivo,n=Math.ceil(f.size/PARTE_VIDEO),partes=[];
+async function subirVideoPub(bt,item,nv,tot){
+  const f=item.arquivo,n=Math.ceil(f.size/PARTE_VIDEO),partes=[];
   for(let k=0;k<n;k++){
-    bt.textContent=`Enviando o vídeo ${Math.round(k/n*100)}%`;
+    bt.textContent=`Enviando ${tot>1?`o vídeo ${nv} de ${tot}`:'o vídeo'} ${Math.round(k/n*100)}%`;
     const t0=Date.now(),d=await base64De(f.slice(k*PARTE_VIDEO,(k+1)*PARTE_VIDEO));
     for(let tentativa=1;;tentativa++){
       const r=await jsonPost('/api/publicacoes?path=publicacoes',{acao:'parte',n:k,parte:d}).catch(()=>null),j=r?await r.json().catch(()=>({})):{};
@@ -2636,9 +2620,9 @@ function vigiarVideos(){
   vigiaVideos=setTimeout(async()=>{
     try{const r=await api('/api/publicacoes?path=publicacoes'),j=await r.json().catch(()=>({}));
       if(r.ok&&j.ok&&Array.isArray(j.publicacoes)){
-        const antes=JSON.stringify(PUBS.map(p=>p.video||null));PUBS=j.publicacoes;
+        const vs=l=>JSON.stringify(l.map(p=>[p.midia||null,p.video||null])),antes=vs(PUBS);PUBS=j.publicacoes;
         // com o editor aberto, a lista espera: desenhar de novo fecharia o que está sendo escrito
-        if(JSON.stringify(PUBS.map(p=>p.video||null))!==antes&&!pubEdit&&$('pubEd').hidden){renderPubs();pintarResumo();}
+        if(vs(PUBS)!==antes&&!pubEdit&&$('pubEd').hidden){renderPubs();pintarResumo();}
       }}catch(e){}
     vigiarVideos();
   },20000);
@@ -2663,9 +2647,20 @@ async function prepararFoto(f){
   const d=await reduzirFoto(f,2048,.9);
   return d.length>3.9e6?await reduzirFoto(f,1800,.86):d;
 }
+// as fotos e os vídeos escolhidos (ou soltos, ou colados) entram no fim da fila. O vídeo: até 200 MB e 3 minutos, e até 3 por publicação;
+// a duração e a capa vêm do próprio navegador, e o vídeo que ele não abre (o HEVC do iPhone no Chrome) sobe do mesmo jeito: o robô converte
 async function lerFotosPub(input){
-  const fs=[...(input.files||[])].filter(f=>!/^video\//.test(f.type)).slice(0,MAX_FOTOS_PUB-pubFotos.length);input.value='';
-  for(const f of fs){try{pubFotos.push({nova:await prepararFoto(f)});}catch(e){toast('Não deu para ler uma das fotos');}}
+  const fs=[...(input.files||[])];input.value='';
+  for(const f of fs){
+    if(pubFotos.length>=MAX_FOTOS_PUB){toast(`Cabem até ${MAX_FOTOS_PUB} fotos e vídeos por publicação`);break;}
+    if(ehVideoArq(f)){
+      if(pubFotos.filter(x=>x.video||x.arquivo).length>=MAX_VIDEOS_PUB){toast(`Cabem até ${MAX_VIDEOS_PUB} vídeos por publicação`);continue;}
+      if(f.size>MAX_VIDEO_PUB){toast('O vídeo passa de 200 MB. Grave em 1080p ou corte um trecho');continue;}
+      const info=await lerInfoVideo(f);
+      if(info.dur&&info.dur>MAX_DUR_VIDEO+1){toast('O vídeo passa de 3 minutos. Corte um trecho');continue;}
+      pubFotos.push({arquivo:f,...info});pintarFotosPub();
+    }else if(/^image\//.test(f.type)){try{pubFotos.push({nova:await prepararFoto(f)});pintarFotosPub();}catch(e){toast('Não deu para ler uma das fotos');}}
+  }
   pintarFotosPub();
 }
 // depois de salvar ou excluir, o editor fecha devagar e a lista se refaz em seguida
@@ -2684,18 +2679,18 @@ async function salvarPub(){
       if(!rf.ok||!jf.ok)throw new Error(jf.erro||('erro '+rf.status));
       f.blob=jf.blob;f.ext=jf.ext;
     }
-    // o vídeo: o novo sobe aos pedaços (uma vez só, mesmo se a gravação falhar e for tentada de novo); o que já estava fica; sem vídeo, tira
-    let video=null;
-    if(pubVideo&&pubVideo.arquivo){if(!pubVideo.subido)pubVideo.subido=await subirVideoPub(bt);video=pubVideo.subido;}
-    else if(pubVideo&&pubVideo.existente)video={manter:true};
+    // os vídeos novos sobem aos pedaços (uma vez só, mesmo se a gravação falhar e for tentada de novo)
+    const novos=pubFotos.filter(f=>f.arquivo);
+    for(const [k,f] of novos.entries())if(!f.subido)f.subido=await subirVideoPub(bt,f,k+1,novos.length);
     bt.textContent='Salvando…';
-    const r=await jsonPost('/api/publicacoes?path=publicacoes',{acao:'salvar',pub,video,fotos:pubFotos.map(f=>f.blob?{blob:f.blob,ext:f.ext}:f.nova?{nova:f.nova}:{caminho:f.caminho})});
+    // a gravação manda tudo na ordem: as fotos (a marca da que subiu, a nova ou a que já está no site) e os vídeos (o novo ou o que já está)
+    const r=await jsonPost('/api/publicacoes?path=publicacoes',{acao:'salvar',pub,midia:pubFotos.map(f=>f.arquivo?{video:f.subido}:f.video?{video:{id:f.video.id}}:f.blob?{blob:f.blob,ext:f.ext}:f.nova?{nova:f.nova}:{caminho:f.caminho})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.erro||('erro '+r.status));
-    // as fotos novas aparecem daqui até o site ser publicado de novo
-    if(j.publicacao&&Array.isArray(j.publicacao.fotos))pubFotos.forEach((f,i)=>{if(f.nova&&j.publicacao.fotos[i])FOTO_LOCAL[j.publicacao.fotos[i]]=f.nova;});
-    const comVideo=!!(pubVideo&&pubVideo.arquivo);
-    if(comVideo&&j.publicacao)VIDEO_LOCAL[j.publicacao.id]=pubVideo.capa||'';
+    // as fotos novas aparecem daqui até o site ser publicado de novo, e a capa de cada vídeo novo até o robô terminar
+    const ms=j.publicacao?(Array.isArray(j.publicacao.midia)?j.publicacao.midia:(j.publicacao.fotos||[]).map(c=>({foto:c}))):[];
+    pubFotos.forEach((f,i)=>{const m=ms[i];if(!m)return;if(f.nova&&m.foto)FOTO_LOCAL[m.foto]=f.nova;if(f.arquivo&&m.video)VIDEO_LOCAL[m.video.id]=f.capa||'';});
+    const comVideo=novos.length>0;
     PUBS=j.publicacoes||PUBS;pubsErro=null;fecharPub();refazerMural();vigiarVideos();
     toast(comVideo?'Publicação salva. Ela entra no site quando o vídeo ficar pronto, em uns dois minutos':'Publicação salva. O site atualiza em cerca de um minuto');
   }catch(e){toast('Não deu para salvar: '+e.message);bt.disabled=false;bt.textContent=txt;}

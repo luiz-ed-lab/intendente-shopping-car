@@ -28,6 +28,8 @@
   const areaDe = i => i.closest('[data-fotos-area]') || i.parentElement;
   const campo = () => [...document.querySelectorAll('input[type=file][data-fotos]')].find(i => !i.disabled && visivel(areaDe(i)));
   const imagens = l => [...(l || [])].filter(f => /^image\//.test(f.type));
+  // o campo com data-midia aceita também vídeo (o editor do Mural, com as fotos e os vídeos juntos; pedido do Luiz, 01/12/2026)
+  const arquivos = (inp, l) => [...(l || [])].filter(f => /^image\//.test(f.type) || (inp.hasAttribute('data-midia') && /^video\//.test(f.type)));
   // as fotos entram pelo campo, como se tivessem sido escolhidas nele
   function entregar(inp, fs) {
     if (!fs.length) return;
@@ -85,11 +87,7 @@
     e.preventDefault();
     clearTimeout(tempo);
     esconder();
-    // um vídeo solto junto vai para o campo do vídeo, quando a página tem um (o editor do Mural, pedido do Luiz em 23/11/2026)
-    const vids = [...(e.dataTransfer.files || [])].filter(f => /^video\//.test(f.type));
-    const iv = vids.length && [...document.querySelectorAll('input[type=file][data-video]')].find(i => !i.disabled && visivel(areaDe(i)));
-    if (iv) entregar(iv, vids.slice(0, 1));
-    entregar(inp, imagens(e.dataTransfer.files));
+    entregar(inp, arquivos(inp, e.dataTransfer.files));
   });
 
   // arrastar para mudar a ordem: com o mouse, começa ao mover; no toque, depois de segurar um instante parado (antes disso, o dedo rola a

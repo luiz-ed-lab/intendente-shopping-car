@@ -3,7 +3,8 @@
 # pedaços em "video.partes" e fica fora do site. Este robô roda logo depois (.github/workflows/videos.yml): junta os pedaços, converte para
 # MP4 H.264 com o som em AAC (o formato que todo navegador toca; o vídeo do iPhone vem em HEVC, que o Chrome não toca), no máximo
 # 1920 px no lado maior, até 3 minutos e uns 45 MB, tira a capa num quadro do começo e grava fotos-publicacoes/<id>.mp4 e <id>.jpg.
-# Na publicação, "video" passa a ser { id, src, poster, w, h, dur }; com erro, { id, erro }, que o painel mostra.
+# O vídeo fica num item de "midia" (as fotos e os vídeos juntos, na ordem do painel); pronto, passa a ser { id, src, poster, w, h, dur }, e,
+# com erro, { id, erro }, que o painel mostra.
 # uso: python3 .github/videos.py --ver   (escreve ha=1 se tem vídeo esperando)  |  python3 .github/videos.py   (prepara e aplica)
 # Os vídeos prontos ficam em /tmp/videos-aceima: se outra gravação entrar no meio, o robô aplica de novo sem converter outra vez.
 import base64, json, os, re, shutil, subprocess, sys, urllib.request
@@ -28,7 +29,18 @@ def tem_tonemap():
 
 
 def pendentes(pubs):
-    return [p for p in pubs if isinstance(p, dict) and isinstance(p.get('video'), dict) and p['video'].get('partes')]
+    """os lugares com vídeo esperando: cada item de "midia" (fotos e vídeos juntos, na ordem do painel, desde 01/12/2026) e o "video"
+    sozinho da primeira versão. Cada um é um dicionário com a chave "video", que o robô troca pelo vídeo pronto."""
+    out = []
+    for p in pubs:
+        if not isinstance(p, dict):
+            continue
+        for m in (p.get('midia') if isinstance(p.get('midia'), list) else []):
+            if isinstance(m, dict) and isinstance(m.get('video'), dict) and m['video'].get('partes'):
+                out.append(m)
+        if isinstance(p.get('video'), dict) and p['video'].get('partes'):
+            out.append(p)
+    return out
 
 
 def baixar(sha, destino):

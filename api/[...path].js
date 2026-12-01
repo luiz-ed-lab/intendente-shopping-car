@@ -1649,7 +1649,7 @@ async function rotaConteudo(req, res) {
 // mexe no site no ar, e nada muda no banco. Cada gravação é um commit só, com a lista e a foto juntas, e a Vercel publica o site em
 // cerca de um minuto. Se outro commit entrar no meio (um texto salvo pelo modo de edição), a gravação é refeita em cima dele.
 const CATEGORIAS_PUB = ['Ações no polo', 'Conquistas', 'Comunicados', 'Imprensa', 'Reuniões', 'Notícias', 'Eventos', 'Anúncio'];   // Reuniões e Notícias: pedido do Luiz, 31/10/2026; Eventos e Anúncio: 03/11/2026
-const MAX_VIDEO_PUB = 200e6, MAX_PARTES_VIDEO = 80;   // o vídeo da publicação: até 200 MB, em pedaços de até 2,8 MB
+const MAX_VIDEO_PUB = 200e6, MAX_PARTES_VIDEO = 80, MAX_VIDEOS_PUB = 3;   // cada vídeo da publicação: até 200 MB, em pedaços de até 2,8 MB; até 3 vídeos
 // os primeiros bytes de um MP4 ou MOV (a caixa ftyp, ou moov, mdat, wide, free, skip nos MOV antigos) ou de um WebM (EBML)
 const ehVideo = x => x.length >= 12 && (['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip', 'pnot'].includes(x.toString('latin1', 4, 8)) ||
   (x[0] === 0x1a && x[1] === 0x45 && x[2] === 0xdf && x[3] === 0xa3));
@@ -1720,24 +1720,40 @@ async function rotaPublicacoes(req, res) {
     if (!bl.ok) return res.status(502).json({ erro: `o GitHub respondeu ${bl.status} ao guardar o vídeo` });
     return res.json({ ok: true, blob: (await bl.json()).sha });
   }
-  // na gravação: { partes, tamanho, nome } é um vídeo novo; { manter: true } deixa o que está; null tira. Sem nada, fica o que está
-  const pv = b.video;
-  let videoNovo = null;
-  if (pv && pv.partes !== undefined) {
-    const ps = pv.partes, tam = Number(pv.tamanho);
-    if (!Array.isArray(ps) || !ps.length || ps.length > MAX_PARTES_VIDEO || !ps.every(x => /^[0-9a-f]{40}$/.test(String(x)))) return res.status(400).json({ erro: 'vídeo inválido' });
-    videoNovo = { partes: ps.map(String), tamanho: Number.isFinite(tam) && tam > 0 && tam <= MAX_VIDEO_PUB ? Math.round(tam) : null,
-      nome: String(pv.nome || '').replace(/[^\wÀ-ú .()-]/g, '').slice(0, 80) };
+  // fotos e vídeos juntos (pedido do Luiz, 01/12/2026: "vídeos precisa ser junto com fotos e não separado, podendo ser organizado junto com
+  // ele"): a gravação manda "midia", na ordem do painel (a primeira é a capa). Cada item é uma foto ({ caminho } se já está no site,
+  // { nova } ou { blob, ext }) ou um vídeo: { video: { partes, tamanho, nome } } é um novo e { video: { id } } um que a publicação já tem.
+  // A publicação guarda as fotos em "fotos", como sempre (o robô dos rostos lê dali), e, quando tem vídeo, a ordem de tudo em "midia"
+  const lerVideoNovo = v => {
+    const ps = v.partes, tam = Number(v.tamanho);
+    if (!Array.isArray(ps) || !ps.length || ps.length > MAX_PARTES_VIDEO || !ps.every(x => /^[0-9a-f]{40}$/.test(String(x)))) return null;
+    return { partes: ps.map(String), tamanho: Number.isFinite(tam) && tam > 0 && tam <= MAX_VIDEO_PUB ? Math.round(tam) : null,
+      nome: String(v.nome || '').replace(/[^\wÀ-ú .()-]/g, '').slice(0, 80) };
+  };
+  let midiaPedida = Array.isArray(b.midia) ? b.midia.slice(0, 12) : null, manterVideos = false;
+  // o painel de antes mandava as fotos ("fotos") e o vídeo ("video") separados: vira a mesma lista, com o vídeo no fim. Sem "video", os
+  // vídeos que a publicação já tem ficam
+  if (!midiaPedida && Array.isArray(b.fotos)) {
+    midiaPedida = b.fotos.slice(0, 12);
+    if (b.video && b.video.partes !== undefined) midiaPedida.push({ video: b.video });
+    else if (b.video !== null && !(b.video && b.video.tirar)) manterVideos = true;
   }
-  const fotosPedidas = Array.isArray(b.fotos) ? b.fotos.slice(0, 12) : null;
-  if (fotosPedidas) for (const f of fotosPedidas) {
-    if (f && f.nova) { const x = lerFoto(f.nova); if (x.erro) return recusa(x.erro); f.lida = x; }
-    else if (f && f.blob !== undefined) { if (!/^[0-9a-f]{40}$/.test(String(f.blob)) || !['webp', 'jpg', 'png'].includes(f.ext)) return recusa(400); f.lida = { ext: f.ext, sha: f.blob }; }
+  if (midiaPedida) {
+    if (midiaPedida.filter(m => m && m.video).length > MAX_VIDEOS_PUB) return res.status(400).json({ erro: `até ${MAX_VIDEOS_PUB} vídeos por publicação` });
+    for (const m of midiaPedida) {
+      if (m && m.video) {
+        if (m.video.partes !== undefined) { m.videoNovo = lerVideoNovo(m.video); if (!m.videoNovo) return res.status(400).json({ erro: 'vídeo inválido' }); }
+        else if (!/^[a-z0-9-]{1,160}$/.test(String(m.video.id || ''))) return res.status(400).json({ erro: 'vídeo inválido' });
+      } else if (m && m.nova) { const x = lerFoto(m.nova); if (x.erro) return recusa(x.erro); m.lida = x; }
+      else if (m && m.blob !== undefined) { if (!/^[0-9a-f]{40}$/.test(String(m.blob)) || !['webp', 'jpg', 'png'].includes(m.ext)) return recusa(400); m.lida = { ext: m.ext, sha: m.blob }; }
+    }
   }
   const fotosDe = p => Array.isArray(p.fotos) ? p.fotos : (p.foto ? [p.foto] : []);
-  // os arquivos de uma publicação no site: as fotos e, com o vídeo pronto, o MP4 e a capa dele
-  const videoDe = p => p && p.video && typeof p.video === 'object' ? p.video : null;
-  const arquivosDe = p => [...fotosDe(p), ...(videoDe(p) ? [videoDe(p).src, videoDe(p).poster] : [])].filter(Boolean);
+  // os vídeos de uma publicação (em "midia"; o "video" sozinho é o formato da primeira versão) e os arquivos dela no site: as fotos e, de
+  // cada vídeo pronto, o MP4 e a capa
+  const videosDe = p => [...(p && Array.isArray(p.midia) ? p.midia.map(m => m && m.video).filter(v => v && typeof v === 'object') : []),
+    ...(p && p.video && typeof p.video === 'object' ? [p.video] : [])];
+  const arquivosDe = p => [...fotosDe(p), ...videosDe(p).flatMap(v => [v.src, v.poster])].filter(Boolean);
   for (let tentativa = 0; tentativa < 3; tentativa++) {
     const ref = await gh(`git/ref/heads/${ramo}`);
     if (!ref.ok) return res.status(502).json({ erro: `o GitHub respondeu ${ref.status} ao ler o ramo` });
@@ -1761,26 +1777,33 @@ async function rotaPublicacoes(req, res) {
       if (!velha) { const raiz = id; for (let n = 2; lista.some(x => x.id === id); n++) id = `${raiz}-${n}`; }
       // a publicação editada deixa de ser exemplo; a foto antiga sai quando chega outra ou quando é tirada
       pub = { id, ...dados, foto: velha && velha.foto || null };
-      if (fotosPedidas) {
-        // as que ficam, as novas na ordem pedida, e as que saíram (se nenhuma outra publicação usa) vão embora no mesmo commit
-        const antigas = velha ? fotosDe(velha) : [], novas = [], marca = Date.now().toString(36);
-        fotosPedidas.forEach((f, k) => {
-          if (f && f.caminho && antigas.includes(f.caminho) && !novas.includes(f.caminho)) novas.push(f.caminho);
-          else if (f && f.lida) { const c = `fotos-publicacoes/${id}-${marca}-${k + 1}.${f.lida.ext}`; arquivos.push(f.lida.sha ? { path: c, sha: f.lida.sha } : { path: c, conteudo: f.lida.base64 }); novas.push(c); }
+      if (midiaPedida) {
+        // as fotos e os vídeos na ordem pedida; o vídeo novo entra esperando o robô (com os pedaços); as fotos que saíram e o MP4 e a capa
+        // dos vídeos tirados (se nenhuma outra publicação usa) vão embora no mesmo commit
+        const antigasF = velha ? fotosDe(velha) : [], antigosV = velha ? videosDe(velha) : [], novasF = [], midia = [], marca = Date.now().toString(36);
+        const temV = vid => midia.some(x => x.video && x.video.id === vid);
+        midiaPedida.forEach((m, k) => {
+          if (m && m.video) {
+            if (m.videoNovo) midia.push({ video: { id: `${id}-v${marca}${k + 1}${Math.random().toString(36).slice(2, 5)}`, ...m.videoNovo } });
+            else { const v = antigosV.find(x => x.id === m.video.id); if (v && !temV(v.id)) midia.push({ video: v }); }
+          } else if (m && m.caminho && antigasF.includes(m.caminho) && !novasF.includes(m.caminho)) { novasF.push(m.caminho); midia.push({ foto: m.caminho }); }
+          else if (m && m.lida) {
+            const c = `fotos-publicacoes/${id}-${marca}-${k + 1}.${m.lida.ext}`;
+            arquivos.push(m.lida.sha ? { path: c, sha: m.lida.sha } : { path: c, conteudo: m.lida.base64 }); novasF.push(c); midia.push({ foto: c });
+          }
         });
-        antigas.forEach(f => { if (!novas.includes(f) && !usada(f, velha)) arquivos.push({ path: f, apagar: true }); });
-        pub.foto = novas[0] || null; pub.fotos = novas;
+        if (manterVideos) antigosV.forEach(v => { if (!temV(v.id)) midia.push({ video: v }); });
+        antigasF.forEach(f => { if (!novasF.includes(f) && !usada(f, velha)) arquivos.push({ path: f, apagar: true }); });
+        antigosV.forEach(v => { if (!temV(v.id)) [v.src, v.poster].filter(Boolean).forEach(f => { if (!usada(f, velha)) arquivos.push({ path: f, apagar: true }); }); });
+        pub.foto = novasF[0] || null; pub.fotos = novasF;
+        if (midia.some(x => x.video)) pub.midia = midia;
       } else {
         if ((foto || b.tirarFoto) && pub.foto) { if (!usada(pub.foto, velha)) arquivos.push({ path: pub.foto, apagar: true }); pub.foto = null; }
         if (foto) { pub.foto = `fotos-publicacoes/${id}-${Date.now().toString(36)}.${foto.ext}`; arquivos.push({ path: pub.foto, conteudo: foto.base64 }); }
         if (velha && Array.isArray(velha.fotos)) pub.fotos = [pub.foto, ...velha.fotos.slice(1)].filter(Boolean);
+        // sem lista nenhuma, os vídeos ficam como estavam
+        if (velha && !foto && !b.tirarFoto) { if (velha.midia) pub.midia = velha.midia; if (velha.video) pub.video = velha.video; }
       }
-      // o vídeo: o novo entra esperando o robô (com os pedaços), e trocar ou tirar apaga o MP4 e a capa do antigo no mesmo commit
-      const vVelho = videoDe(velha);
-      const apagarVideo = () => { if (vVelho) [vVelho.src, vVelho.poster].filter(Boolean).forEach(f => { if (!usada(f, velha)) arquivos.push({ path: f, apagar: true }); }); };
-      if (videoNovo) { apagarVideo(); pub.video = { id: `${id}-v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, ...videoNovo }; }
-      else if (pv === null || (pv && pv.tirar)) apagarVideo();
-      else if (vVelho) pub.video = vVelho;
       if (pub.destaque) lista.forEach(x => { x.destaque = false; });   // um destaque só
       if (velha) lista[lista.indexOf(velha)] = pub; else lista.push(pub);
       msg = `Publicações: ${velha ? 'editada' : 'nova'} "${pub.titulo}"`;
@@ -2513,9 +2536,11 @@ async function rotaPagina(req, res, arquivo) {
     const p = Array.isArray(lista) ? lista.find(x => x && x.id === String(q.publicacao)) : null;
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');   // a publicação nova vem numa publicação nova da Vercel, que limpa o cache
     // a publicação com o vídeo ainda em preparo fica fora do site até o robô terminar (cerca de dois minutos)
-    if (!p || (p.video && p.video.partes)) { res.statusCode = 404; return res.end(html); }
-    // a capa da prévia: a primeira foto ou, na publicação só com vídeo, a capa dele
-    const url = `${SITE_PUB}/publicacoes/${encodeURIComponent(p.id)}`, foto = (Array.isArray(p.fotos) && p.fotos[0]) || p.foto || (p.video && p.video.poster);
+    const pendente = (Array.isArray(p && p.midia) && p.midia.some(m => m && m.video && m.video.partes)) || !!(p && p.video && p.video.partes);
+    if (!p || pendente) { res.statusCode = 404; return res.end(html); }
+    // a capa da prévia: o primeiro item (a capa do vídeo, quando ele vem primeiro) ou a primeira foto
+    const m0 = Array.isArray(p.midia) && p.midia[0];
+    const url = `${SITE_PUB}/publicacoes/${encodeURIComponent(p.id)}`, foto = (m0 && (m0.foto || (m0.video && m0.video.poster))) || (Array.isArray(p.fotos) && p.fotos[0]) || p.foto || (p.video && p.video.poster);
     const imagem = foto ? `${SITE_PUB}/${String(foto).replace(/^\/+/, '')}` : `${SITE_PUB}/marca-nova/og-intendente.jpg`;
     const dados = { '@context': 'https://schema.org', '@type': 'Article', headline: p.titulo, datePublished: p.data, articleSection: p.categoria, image: [imagem], url,
       publisher: { '@type': 'Organization', name: 'Aceima', logo: { '@type': 'ImageObject', url: `${SITE_PUB}/marca-nova/icone-192.png` } } };
@@ -2534,7 +2559,7 @@ async function rotaSitemap(req, res, arquivo) {
   const urls = [['/', 'daily', '1.0'], ['/estoque', 'daily', '0.9'], ['/associados', 'weekly', '0.8'], ['/a-aceima', 'monthly', '0.6'], ['/seja-um-associado', 'monthly', '0.6'],
     ['/publicacoes', 'weekly', '0.6'], ['/servicos-e-parceiros', 'monthly', '0.5'], ['/privacidade', 'yearly', '0.2'], ['/termos', 'yearly', '0.2']]
     .map(([c, f, p]) => `<url><loc>${SITE_PUB}${c}</loc><changefreq>${f}</changefreq><priority>${p}</priority></url>`)
-    .concat((Array.isArray(pubs) ? pubs : []).filter(p => p && p.id && !(p.video && p.video.partes)).map(p => `<url><loc>${SITE_PUB}/publicacoes/${encodeURIComponent(p.id)}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(p.data || '') ? `<lastmod>${p.data}</lastmod>` : ''}</url>`))
+    .concat((Array.isArray(pubs) ? pubs : []).filter(p => p && p.id && !(p.video && p.video.partes) && !(Array.isArray(p.midia) && p.midia.some(m => m && m.video && m.video.partes))).map(p => `<url><loc>${SITE_PUB}/publicacoes/${encodeURIComponent(p.id)}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(p.data || '') ? `<lastmod>${p.data}</lastmod>` : ''}</url>`))
     .concat(rows.map(v => `<url><loc>${esc(urlCarro(v))}</loc></url>`));
   cacheSite(res, 'site-veiculos');
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
