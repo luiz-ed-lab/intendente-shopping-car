@@ -177,6 +177,24 @@ assert(r.body.publicacao.midia.some(m => m.video && m.video.id === vid2 && m.vid
 r = await post({ acao: 'excluir', id: pv.id });
 assert(r.body.ok && !(vsrc2 in repo.arquivos) && !(vposter2 in repo.arquivos) && !(fotoV1 in repo.arquivos), 'excluir a publicação apaga as fotos, os vídeos e as capas');
 
+// 09/12/2026: o recorte escolhido à mão no editor (pedido do Luiz: "uma opção de ajuste do recorte na edição"): cada foto pode levar o
+// ponto [x, y] que fica no meio do quadro, e a publicação guarda em "recortes", pelo caminho da foto
+const pubR = { titulo: 'Com recorte', categoria: 'Eventos', data: '2026-12-09' };
+r = await post({ acao: 'salvar', pub: pubR, midia: [{ nova: fa, recorte: [0.5, 0.234567] }, { nova: fb }, { nova: fa, recorte: [2, -1] }] });
+const rc = r.body.publicacao;
+assert(r.body.ok && rc.fotos.length === 3 && JSON.stringify(rc.recortes) === JSON.stringify({ [rc.fotos[0]]: [0.5, 0.235] }),
+  'guarda o recorte da foto nova pelo caminho dela, arredondado; recorte fora de 0 a 1 não vale', rc.recortes);
+assert(lista().find(x => x.id === rc.id).recortes, 'o recorte vai para o publicacoes.json');
+r = await post({ acao: 'salvar', pub: { ...pubR, id: rc.id }, midia: [{ caminho: rc.fotos[1], recorte: [0.5, 0.8] }, { caminho: rc.fotos[0], recorte: [0.5, 0.235] }] });
+assert(JSON.stringify(r.body.publicacao.recortes) === JSON.stringify({ [rc.fotos[1]]: [0.5, 0.8], [rc.fotos[0]]: [0.5, 0.235] }) && !(rc.fotos[2] in repo.arquivos),
+  'as fotos que ficam levam o recorte delas, e a foto tirada sai do site', r.body.publicacao.recortes);
+r = await post({ acao: 'salvar', pub: { ...pubR, id: rc.id }, midia: [{ caminho: rc.fotos[0] }, { caminho: rc.fotos[1], recorte: 'meio' }] });
+assert(r.body.ok && !('recortes' in r.body.publicacao), 'de volta ao automático (sem recorte), a publicação fica sem "recortes"');
+await post({ acao: 'salvar', pub: { ...pubR, id: rc.id }, midia: [{ caminho: rc.fotos[0], recorte: [0.5, 0.3] }, { caminho: rc.fotos[1] }] });
+r = await post({ acao: 'salvar', pub: { ...pubR, id: rc.id, titulo: 'Com recorte editado' } });
+assert(JSON.stringify(r.body.publicacao.recortes) === JSON.stringify({ [rc.fotos[0]]: [0.5, 0.3] }), 'gravando sem a lista das fotos (o formato de antes), o recorte das fotos que ficaram continua');
+r = await post({ acao: 'excluir', id: rc.id }); assert(r.body.ok && !rc.fotos.some(c => c in repo.arquivos), 'exclui a do recorte, com as fotos');
+
 // o enquadramento pelos rostos (fotos.js): a foto anda até onde cabem mais rostos inteiros
 {
   const js = fs.readFileSync(new URL('../fotos.js', import.meta.url), 'utf8');
@@ -194,6 +212,18 @@ assert(r.body.ok && !(vsrc2 in repo.arquivos) && !(vposter2 in repo.arquivos) &&
   p = pos({ w: 1600, h: 900, rostos: [[0.8, 0.3, 0.08, 0.14, 0.95]] }, 500, 500);
   assert(p[1] === 50 && p[0] > 85, 'anda para o lado do rosto', p);
   assert(pelosRostos({ w: 1080, h: 1350, rostos: [] }, 1600, 1000) === null && pelosRostos({ w: 1080, h: 1350, rostos: [[0.4, 0.4, 0.1, 0.1, 0.5]] }, 1600, 1000) === null, 'sem rosto confiável, fica o recorte de antes');
+  // a cabeça inteira (09/12/2026, a opção C): dois rostos que cabem com folga, um em cima e outro embaixo. Pelo rosto só, o quadro
+  // começava rente à testa de cima e cortava o cabelo; agora ele sobe até a cabeça caber
+  p = pos({ w: 1080, h: 1350, rostos: [[0.3, 0.25, 0.08, 0.08, 0.95], [0.6, 0.55, 0.08, 0.08, 0.95]] }, 1600, 1000);
+  const topo = p[1] / 100 * 0.5;
+  assert(topo <= 0.25 - 0.6 * 0.08 + 1e-6 && topo + 0.5 >= 0.55 + 1.25 * 0.08 - 1e-6, 'as duas cabeças entram inteiras, com o cabelo e o queixo', p);
+  // o recorte escolhido à mão: o ponto fica no meio de qualquer quadro, até onde a foto deixa
+  const ir = js.indexOf('  function peloRecorte'), fr = js.indexOf('  const recorteOk');
+  const peloRecorte = new Function(js.slice(ir, fr) + '; return peloRecorte;')();
+  assert(peloRecorte([0.5, 0.35], 0.8, 16, 10) === '50% 20.0%', 'foto em pé no quadro do computador: o ponto escolhido fica no meio');
+  assert(peloRecorte([0.5, 0.35], 0.8, 4, 3) === '50% 12.5%', 'o mesmo ponto no meio do quadro do celular, que mostra mais da foto');
+  assert(peloRecorte([0.5, 0.1], 0.8, 16, 10) === '50% 0.0%' && peloRecorte([0.5, 0.97], 0.8, 16, 10) === '50% 100.0%', 'perto da ponta, o quadro para na beira da foto');
+  assert(peloRecorte([0.8, 0.5], 16 / 9, 1, 1) === '100.0% 50%' && peloRecorte([0.3, 0.2], 16 / 10, 16, 10) === '50% 50%', 'foto deitada anda na largura; a do mesmo formato do quadro fica inteira');
 }
 delete process.env.GITHUB_TOKEN;
 r = res(); await f({ method: 'GET' }, r); assert(r.code === 500 && /GITHUB_TOKEN/.test(r.body.erro), 'sem GITHUB_TOKEN avisa em vez de gravar');

@@ -1730,6 +1730,10 @@ async function rotaPublicacoes(req, res) {
     return { partes: ps.map(String), tamanho: Number.isFinite(tam) && tam > 0 && tam <= MAX_VIDEO_PUB ? Math.round(tam) : null,
       nome: String(v.nome || '').replace(/[^\wÀ-ú .()-]/g, '').slice(0, 80) };
   };
+  // o recorte escolhido à mão no editor (pedido do Luiz, 09/12/2026: "uma opção de ajuste do recorte na edição"): o ponto [x, y] da foto,
+  // de 0 a 1, que fica no meio do quadro. A publicação guarda em "recortes", pelo caminho da foto; sem recorte, vale o automático
+  const lerRecorte = r => Array.isArray(r) && r.length === 2 && r.every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1)
+    ? r.map(v => Math.round(v * 1000) / 1000) : null;
   let midiaPedida = Array.isArray(b.midia) ? b.midia.slice(0, 12) : null, manterVideos = false;
   // o painel de antes mandava as fotos ("fotos") e o vídeo ("video") separados: vira a mesma lista, com o vídeo no fim. Sem "video", os
   // vídeos que a publicação já tem ficam
@@ -1746,6 +1750,7 @@ async function rotaPublicacoes(req, res) {
         else if (!/^[a-z0-9-]{1,160}$/.test(String(m.video.id || ''))) return res.status(400).json({ erro: 'vídeo inválido' });
       } else if (m && m.nova) { const x = lerFoto(m.nova); if (x.erro) return recusa(x.erro); m.lida = x; }
       else if (m && m.blob !== undefined) { if (!/^[0-9a-f]{40}$/.test(String(m.blob)) || !['webp', 'jpg', 'png'].includes(m.ext)) return recusa(400); m.lida = { ext: m.ext, sha: m.blob }; }
+      if (m && !m.video) m.rec = lerRecorte(m.recorte);
     }
   }
   const fotosDe = p => Array.isArray(p.fotos) ? p.fotos : (p.foto ? [p.foto] : []);
@@ -1780,18 +1785,20 @@ async function rotaPublicacoes(req, res) {
       if (midiaPedida) {
         // as fotos e os vídeos na ordem pedida; o vídeo novo entra esperando o robô (com os pedaços); as fotos que saíram e o MP4 e a capa
         // dos vídeos tirados (se nenhuma outra publicação usa) vão embora no mesmo commit
-        const antigasF = velha ? fotosDe(velha) : [], antigosV = velha ? videosDe(velha) : [], novasF = [], midia = [], marca = Date.now().toString(36);
+        const antigasF = velha ? fotosDe(velha) : [], antigosV = velha ? videosDe(velha) : [], novasF = [], midia = [], marca = Date.now().toString(36), recortes = {};
         const temV = vid => midia.some(x => x.video && x.video.id === vid);
         midiaPedida.forEach((m, k) => {
           if (m && m.video) {
             if (m.videoNovo) midia.push({ video: { id: `${id}-v${marca}${k + 1}${Math.random().toString(36).slice(2, 5)}`, ...m.videoNovo } });
             else { const v = antigosV.find(x => x.id === m.video.id); if (v && !temV(v.id)) midia.push({ video: v }); }
-          } else if (m && m.caminho && antigasF.includes(m.caminho) && !novasF.includes(m.caminho)) { novasF.push(m.caminho); midia.push({ foto: m.caminho }); }
+          } else if (m && m.caminho && antigasF.includes(m.caminho) && !novasF.includes(m.caminho)) { novasF.push(m.caminho); midia.push({ foto: m.caminho }); if (m.rec) recortes[m.caminho] = m.rec; }
           else if (m && m.lida) {
             const c = `fotos-publicacoes/${id}-${marca}-${k + 1}.${m.lida.ext}`;
             arquivos.push(m.lida.sha ? { path: c, sha: m.lida.sha } : { path: c, conteudo: m.lida.base64 }); novasF.push(c); midia.push({ foto: c });
+            if (m.rec) recortes[c] = m.rec;
           }
         });
+        if (Object.keys(recortes).length) pub.recortes = recortes;
         if (manterVideos) antigosV.forEach(v => { if (!temV(v.id)) midia.push({ video: v }); });
         antigasF.forEach(f => { if (!novasF.includes(f) && !usada(f, velha)) arquivos.push({ path: f, apagar: true }); });
         antigosV.forEach(v => { if (!temV(v.id)) [v.src, v.poster].filter(Boolean).forEach(f => { if (!usada(f, velha)) arquivos.push({ path: f, apagar: true }); }); });
@@ -1801,8 +1808,9 @@ async function rotaPublicacoes(req, res) {
         if ((foto || b.tirarFoto) && pub.foto) { if (!usada(pub.foto, velha)) arquivos.push({ path: pub.foto, apagar: true }); pub.foto = null; }
         if (foto) { pub.foto = `fotos-publicacoes/${id}-${Date.now().toString(36)}.${foto.ext}`; arquivos.push({ path: pub.foto, conteudo: foto.base64 }); }
         if (velha && Array.isArray(velha.fotos)) pub.fotos = [pub.foto, ...velha.fotos.slice(1)].filter(Boolean);
-        // sem lista nenhuma, os vídeos ficam como estavam
+        // sem lista nenhuma, os vídeos ficam como estavam, e os recortes das fotos que ficaram também
         if (velha && !foto && !b.tirarFoto) { if (velha.midia) pub.midia = velha.midia; if (velha.video) pub.video = velha.video; }
+        if (velha && velha.recortes) { const rs = {}; fotosDe(pub).forEach(c => { if (velha.recortes[c]) rs[c] = velha.recortes[c]; }); if (Object.keys(rs).length) pub.recortes = rs; }
       }
       if (pub.destaque) lista.forEach(x => { x.destaque = false; });   // um destaque só
       if (velha) lista[lista.indexOf(velha)] = pub; else lista.push(pub);

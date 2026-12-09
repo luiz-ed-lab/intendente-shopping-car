@@ -186,7 +186,8 @@
   // o melhor recorte de uma foto (pedido do Luiz, 31/10/2026: a foto de um encontro mostrava só o teto do lugar). A foto é lida pequena e
   // cada ponto ganha uma nota pelo que costuma interessar numa foto: gente (pele com contorno: rostos e mãos) e contornos. Na moldura, a foto anda até a faixa de
   // maior nota que cabe nela (object-position), em qualquer tamanho de moldura, no computador e no celular. Vale para toda <img data-foco>
-  // com object-fit: cover; a página chama enquadrar(img) quando a foto carrega, e ele refaz quando a tela muda de tamanho
+  // com object-fit: cover; a página chama enquadrar(img) quando a foto carrega, e ele refaz quando a tela muda de tamanho. Na frente de
+  // tudo, o recorte escolhido à mão no editor do Mural (peloRecorte); depois, os rostos do robô (pelosRostos); por último, a nota
   const perfis = {};
   function perfil(src) {
     if (perfis[src]) return perfis[src];
@@ -231,11 +232,14 @@
     return bi / (n - m) * 100;
   }
   // com os rostos achados pelo robô (fotos-publicacoes/rostos.json, pedido do Luiz, 23/11/2026), a foto anda até o ponto em que cabem
-  // mais rostos inteiros, valendo mais os de nota alta e os maiores (uma TV ao fundo ou alguém longe pesa menos). Entre os pontos bons,
-  // fica o que põe a turma no meio da largura ou um pouco acima do meio da altura (o corpo aparece embaixo). Rosto cortado conta menos
+  // mais cabeças inteiras, valendo mais as de nota alta e as maiores (uma TV ao fundo ou alguém longe pesa menos). Entre os pontos bons,
+  // fica o que põe a turma no meio da largura ou um pouco acima do meio da altura (o corpo aparece embaixo). Cabeça cortada conta menos.
+  // O robô acha o rosto, da testa ao queixo; a conta usa a cabeça inteira, com o cabelo em cima, o queixo e um pouco dos lados (pedido do
+  // Luiz, 09/12/2026, a opção C: numa tela menor, o rosto cabia e a cabeça saía cortada)
   function pelosRostos(R, cw, ch) {
     const ai = R.w / R.h, ac = cw / ch;
-    const fs = (R.rostos || []).filter(f => !(f[4] < .6));
+    const cabeca = f => { const x0 = Math.max(0, f[0] - .2 * f[2]), y0 = Math.max(0, f[1] - .6 * f[3]), x1 = Math.min(1, f[0] + 1.2 * f[2]), y1 = Math.min(1, f[1] + 1.25 * f[3]); return [x0, y0, x1 - x0, y1 - y0, f[4]]; };
+    const fs = (R.rostos || []).filter(f => !(f[4] < .6)).map(cabeca);
     if (!fs.length) return null;
     if (Math.abs(ai - ac) < .01) return '50% 50%';
     const area = f => f[2] * f[3], amax = Math.max(...fs.map(area));
@@ -256,18 +260,47 @@
     const pos = (melhor.s / (1 - fr) * 100).toFixed(1) + '%';
     return hor ? `${pos} 50%` : `50% ${pos}`;
   }
+  // o recorte escolhido à mão no editor do Mural (pedido do Luiz, 09/12/2026: "uma opção de ajuste do recorte na edição"): o ponto [x, y]
+  // da foto (de 0 a 1) que fica no meio do quadro, até onde a foto deixa. Vale em qualquer quadro (o do computador, o do celular e as
+  // miniaturas), e passa na frente dos rostos e da nota
+  function peloRecorte(f, ai, cw, ch) {
+    const ac = cw / ch;
+    if (Math.abs(ai - ac) < .01) return '50% 50%';
+    const hor = ai > ac, fr = hor ? ac / ai : ai / ac, s = Math.max(0, Math.min(1 - fr, (hor ? f[0] : f[1]) - fr / 2));
+    const pos = (s / (1 - fr) * 100).toFixed(1) + '%';
+    return hor ? `${pos} 50%` : `50% ${pos}`;
+  }
+  const recorteOk = f => Array.isArray(f) && f.length === 2 && f.every(v => typeof v === 'number' && v >= 0 && v <= 1);
+  // o recorte da própria foto (data-recorte="x,y", o editor do painel) ou o gravado na publicação (window.recorteDe, a página diz)
+  function recorteDa(img, src) {
+    const d = img.dataset.recorte;
+    if (d) { const f = d.split(',').map(Number); if (recorteOk(f)) return f; }
+    const g = window.recorteDe && window.recorteDe(src);
+    return recorteOk(g) ? g : null;
+  }
+  const pelaNota = (p, cw, ch) => { const ai = p.w / p.h, ac = cw / ch; return ai < ac ? `50% ${faixa(p.R, p.h, ai / ac).toFixed(1)}%` : ai > ac ? `${faixa(p.C, p.w, ac / ai).toFixed(1)}% 50%` : '50% 50%'; };
   async function enquadrar(img) {
     if (!img || !img.isConnected) return;
-    const R = window.rostosDe && window.rostosDe(img.currentSrc || img.src);
+    const src = img.currentSrc || img.src, f = recorteDa(img, src);
+    if (f && img.naturalWidth && img.naturalHeight && img.clientWidth && img.clientHeight) { img.style.objectPosition = peloRecorte(f, img.naturalWidth / img.naturalHeight, img.clientWidth, img.clientHeight); return; }
+    const R = window.rostosDe && window.rostosDe(src);
     if (R && R.w && R.h && img.clientWidth && img.clientHeight) { const pos = pelosRostos(R, img.clientWidth, img.clientHeight); if (pos) { img.style.objectPosition = pos; return; } }
-    const p = await perfil(img.currentSrc || img.src);
+    const p = await perfil(src);
     if (!p || !img.isConnected) return;
     const cw = img.clientWidth, ch = img.clientHeight;
     if (!cw || !ch) return;
-    const ai = p.w / p.h, ac = cw / ch;
-    img.style.objectPosition = ai < ac ? `50% ${faixa(p.R, p.h, ai / ac).toFixed(1)}%` : ai > ac ? `${faixa(p.C, p.w, ac / ai).toFixed(1)}% 50%` : '50% 50%';
+    img.style.objectPosition = pelaNota(p, cw, ch);
   }
   window.enquadrar = enquadrar;
+  // para o ajuste do recorte do painel: a posição que o recorte automático daria num quadro de cw x ch (pelos rostos, senão pela nota)
+  // e a de um recorte escolhido à mão
+  window.recorteAutomatico = async (src, cw, ch) => {
+    const R = window.rostosDe && window.rostosDe(src);
+    if (R && R.w && R.h) { const pos = pelosRostos(R, cw, ch); if (pos) return pos; }
+    const p = await perfil(src);
+    return p ? pelaNota(p, cw, ch) : '50% 50%';
+  };
+  window.posDoRecorte = peloRecorte;
   const todas = () => document.querySelectorAll('img[data-foco]').forEach(i => { if (i.complete && i.naturalWidth) enquadrar(i); });
   window.enquadrarTodas = todas;
   todas();

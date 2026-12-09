@@ -722,6 +722,61 @@ button.row:hover .row-tx b{color:var(--gold)}
 /* no editor, o vídeo é mais um quadro entre as fotos (pedido do Luiz, 01/12/2026), com a capa inteira; a etiqueta Capa e o x ficam por cima */
 .ed-f.vid{overflow:hidden;background:var(--navy)}
 .ed-f em,.ed-f .x{z-index:2}
+/* o ajuste do recorte (pedido do Luiz, 09/12/2026): a foto do editor aparece com o recorte do site, e o botão do canto abre o ajuste
+   (dourado: ajustado à mão). A prévia também mostra a capa com o recorte */
+.ed-f>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
+.ed-f .rc{position:absolute;top:5px;left:5px;z-index:2;width:24px;height:24px;border-radius:50%;background:rgba(0,9,26,.78);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s,color .2s}
+.ed-f .rc .ic{width:13px;height:13px}
+.ed-f .rc:hover{color:var(--gold3)}
+.ed-f .rc.on{opacity:1;background:var(--gold2);color:var(--navy)}
+.ed-f .rc.on:hover{background:var(--gold3);color:var(--navy)}
+.ed-f:hover .rc,.ed-f:focus-within .rc{opacity:1}
+@media (hover:none){.ed-f .rc{opacity:1}}
+.pv-f>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* a janela do ajuste: a foto inteira com o quadro do computador por cima (o resto escurece) e, ao lado, como sai no computador e no celular */
+.rc-veu{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(0,9,26,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:rcVeu .22s ease both}
+.rc-veu.sai{animation:rcVeuSai .18s ease-in both;pointer-events:none}
+.rc-p{width:min(1000px,100%);max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;padding:22px 26px 24px;border-radius:24px;background:#0E1E38;color:#fff;box-shadow:0 30px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.1);animation:rcEntra .3s var(--ease) both}
+.rc-veu.sai .rc-p{animation:rcSai .18s ease-in both}
+@keyframes rcVeu{from{opacity:0}}
+@keyframes rcVeuSai{to{opacity:0}}
+@keyframes rcEntra{from{opacity:0;transform:translateY(12px) scale(.985)}}
+@keyframes rcSai{to{opacity:0;transform:translateY(6px) scale(.99)}}
+.rc-tit{display:flex;align-items:center;gap:12px;min-width:0}
+.rc-st{padding:5px 10px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#B9C6DA;font:600 11px/1 var(--f2);white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
+.rc-st.on{background:rgba(244,176,92,.16);box-shadow:inset 0 0 0 1px rgba(244,176,92,.55);color:var(--gold3)}
+.rc-g{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.rc-palco{display:flex;justify-content:center;align-items:center;min-width:0;padding:16px;border-radius:18px;background:rgba(0,9,26,.55)}
+.rc-foto{position:relative;flex:none;overflow:hidden;border-radius:8px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.rc-foto.arrasta{cursor:grabbing}
+.rc-foto>img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+/* a borda do quadro fica por dentro dele: encostado na beira da foto, os quatro lados continuam à mostra */
+.rc-jan{position:absolute;box-shadow:inset 0 0 0 2px var(--gold3),0 0 0 100vmax rgba(0,9,26,.6);outline:none;transition:top .32s var(--ease),left .32s var(--ease)}
+.rc-jan:focus-visible{box-shadow:inset 0 0 0 2px var(--gold3),inset 0 0 0 4px rgba(255,255,255,.85),0 0 0 100vmax rgba(0,9,26,.6)}
+.rc-foto.arrasta .rc-jan{transition:none}
+.rc-dica{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:7px;padding:8px 13px 8px 11px;border-radius:99px;background:rgba(0,9,26,.74);color:#fff;font:600 12.5px/1 var(--f2);white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.rc-dica .ic{width:15px;height:15px;color:var(--gold3)}
+.rc-dica.sai{opacity:0;transform:translate(-50%,-50%) scale(.94)}
+.rc-lado{display:flex;flex-direction:column;gap:18px}
+.rc-q{position:relative;overflow:hidden;border-radius:12px;background:#0A1A33;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.rc-q.pc{aspect-ratio:16/10;border-radius:14px}
+.rc-q.cel{aspect-ratio:4/3;width:78%}
+.rc-q img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:object-position .32s var(--ease)}
+.rc-p.arrasta .rc-q img{transition:none}
+.cm-b.rc-b{margin-top:22px}
+.rc-auto{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 6px;color:#B9C6DA;font:600 14px/1 var(--f2);transition:color .2s,opacity .2s,visibility 0s}
+.rc-auto:hover{color:var(--gold3)}
+.rc-auto.vazio{opacity:0;visibility:hidden;transition:color .2s,opacity .2s,visibility 0s .2s}
+@media (max-width:760px){
+  .rc-veu{padding:12px}
+  .rc-p{padding:16px 16px 18px;border-radius:20px;max-height:calc(100dvh - 24px)}
+  .rc-g{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rc-palco{padding:10px;border-radius:14px}
+  .rc-lado{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:end}
+  .rc-q.cel{width:100%}
+  .cm-b.rc-b{margin-top:18px}
+}
+@media (prefers-reduced-motion:reduce){.rc-veu,.rc-veu.sai,.rc-p,.rc-veu.sai .rc-p{animation:none}.rc-jan,.rc-q img,.rc-dica{transition:none}}
 
 /* ===== menu: a barra em pílula do site, fixa embaixo. Como no site, a parte aberta mostra o nome, e o mouse em cima de outra abre o
    nome dela também (pedido do Luiz, 20/10/2026) ===== */
@@ -1136,7 +1191,10 @@ const IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y=
   // fotos e vídeos num ícone só, o quadro da foto com o play no canto (pedido do Luiz, 01/12/2026; o mesmo ICONE_MIDIA do fotos.js)
   midia:'<path d="M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 16 4.3-4.3a1.6 1.6 0 0 1 2.3 0L12 14"/><path d="M15.5 14.6v5.8a.6.6 0 0 0 .9.5l4.7-2.9a.6.6 0 0 0 0-1l-4.7-2.9a.6.6 0 0 0-.9.5z"/>',
   repasse:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>',chev:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',carro:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9c-.1.4-.2.8-.2 1.2v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'};
+  check:'<path d="M20 6 9 17l-5-5"/>',chev:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  // o ajuste do recorte das fotos do Mural (09/12/2026): o recorte, as setas de arrastar e o voltar ao automático (Lucide)
+  recorte:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',moveV:'<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
+  moveH:'<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>',volta:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',carro:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9c-.1.4-.2.8-.2 1.2v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'};
 const spin=sv(IC.sync,'sm'),check=sv(IC.check,'sm');
 const reduz=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt=n=>Number(n||0).toLocaleString('pt-BR');
@@ -1237,6 +1295,7 @@ async function carregarPubs(){
     if(!r.ok||!j.ok)throw new Error(j.erro||('erro '+r.status));
     PUBS=Array.isArray(j.publicacoes)?j.publicacoes:[];pubsErro=null;
   }catch(e){pubsErro=e.message;}
+  carregarRostos();
   pubsProntas=true;renderPubs();if(vistaAtual==='mural')pintarResumo();vigiarVideos();
 }
 
@@ -2435,8 +2494,10 @@ const MAX_VIDEO_PUB=200e6,MAX_DUR_VIDEO=180,PARTE_VIDEO=2.8e6,MAX_VIDEOS_PUB=3;
 const VIDEO_LOCAL={};   // a capa tirada aqui de cada vídeo que acabou de subir (id do vídeo → imagem), até o robô terminar
 const ehVideoArq=f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|mkv|3gp)$/i.test(f.name);
 // as fotos e os vídeos de uma publicação gravada, na ordem ("midia" só existe com vídeo; o "video" sozinho é o formato da primeira versão)
-const midiaDaPub=p=>Array.isArray(p.midia)&&p.midia.length?p.midia.map(m=>m&&m.foto?{caminho:m.foto}:m&&m.video?{video:m.video}:null).filter(Boolean)
-  :[...(p.video?[{video:p.video}]:[]),...fotosDaPub(p).map(c=>({caminho:c}))];
+// cada foto leva o recorte escolhido à mão, se tem (publicação "recortes", pelo caminho da foto; 09/12/2026)
+const recorteGravado=(p,c)=>p.recortes&&Array.isArray(p.recortes[c])?p.recortes[c]:undefined;
+const midiaDaPub=p=>Array.isArray(p.midia)&&p.midia.length?p.midia.map(m=>m&&m.foto?{caminho:m.foto,recorte:recorteGravado(p,m.foto)}:m&&m.video?{video:m.video}:null).filter(Boolean)
+  :[...(p.video?[{video:p.video}]:[]),...fotosDaPub(p).map(c=>({caminho:c,recorte:recorteGravado(p,c)}))];
 const videoPendente=p=>midiaDaPub(p).some(m=>m.video&&m.video.partes);
 const durTxt=s=>{s=Math.round(Number(s)||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const mbTxt=b=>(b/1e6).toLocaleString('pt-BR',{maximumFractionDigits:b<1e7?1:0})+' MB';
@@ -2450,15 +2511,15 @@ function capaVideo(v,capa){
   return `<div class="vcapa">${fundo}<span class="vc-play">${sv(IC_PLAY)}</span>${v.dur?`<span class="vc-dur">${durTxt(v.dur)}</span>`:''}</div>`;
 }
 // a capa no cartão e na lista: o primeiro item (a foto ou o vídeo, inteiro)
-const midiaPub=p=>{const m=midiaDaPub(p)[0];return !m?sv(IC.midia):m.video?capaVideo(m.video,VIDEO_LOCAL[m.video.id]):imgPub(FOTO_LOCAL[m.caminho]||m.caminho);};
+const midiaPub=p=>{const m=midiaDaPub(p)[0];return !m?sv(IC.midia):m.video?capaVideo(m.video,VIDEO_LOCAL[m.video.id]):imgPub(FOTO_LOCAL[m.caminho]||m.caminho,m.recorte);};
 const infoVideoPub=p=>{const vs=midiaDaPub(p).filter(m=>m.video);return !vs.length?'':vs.length>1?` · ${vs.length} vídeos`:vs[0].video.dur?` · vídeo de ${durTxt(vs[0].video.dur)}`:' · vídeo';};
 const fotoPub=p=>p.foto?(FOTO_LOCAL[p.foto]||p.foto):'';
 const fotosDaPub=p=>Array.isArray(p.fotos)&&p.fotos.length?p.fotos:(p.foto?[p.foto]:[]);
 const srcFotoPub=f=>f.nova||FOTO_LOCAL[f.caminho]||f.caminho;
 // o começo do texto, no lugar do resumo (o resumo saiu: eram dois textos; pedido do Luiz, 22/10/2026)
 const trechoPub=p=>{const t=String(p.texto||'').replace(/\s+/g,' ').trim();return t.length>160?t.slice(0,160).replace(/\s+\S*$/,'')+'…':t;};
-// a foto com o recorte automático (enquadrar, em fotos.js: a foto anda até a melhor parte dela)
-const imgPub=f=>`<img src="${esc(f)}" alt="" loading="lazy" data-foco onload="window.enquadrar&&enquadrar(this)">`;
+// a foto com o recorte automático (enquadrar, em fotos.js: a foto anda até a melhor parte dela) ou com o escolhido à mão (data-recorte)
+const imgPub=(f,rec)=>`<img src="${esc(f)}" alt="" loading="lazy" data-foco${Array.isArray(rec)?` data-recorte="${rec.join(',')}"`:''} onload="window.enquadrar&&enquadrar(this)">`;
 // as etiquetas em cima da capa: Destaque, Exemplo e, com algum vídeo ainda sendo preparado (a publicação fica fora do site até ele ficar
 // pronto) ou com erro, o aviso, mesmo quando a capa é uma foto
 const etiquetasPub=p=>{const vs=midiaDaPub(p).slice(1).filter(m=>m.video).map(m=>m.video),prep=vs.some(v=>v.partes),erro=vs.some(v=>v.erro);   // a capa já mostra o próprio aviso
@@ -2580,15 +2641,20 @@ function fecharPub(){
 }
 // a prévia: a publicação como aparece na lista do site (a capa pequena, a categoria, o título e a data)
 function prevPub(){const box=$('pPrev');if(!box)return;const m=pubFotos[0];
-  // a capa da lista do site é o primeiro item: a foto ou o vídeo, inteiro
-  const vid=m&&(m.video||m.arquivo)?capaVideo(m.video||{dur:m.dur},m.capa||(m.video&&VIDEO_LOCAL[m.video.id])):'',capa=m&&!vid?srcFotoPub(m):'';
-  box.innerHTML=`<div class="pv"><div class="pv-f"${capa&&!vid?` style="background-image:url('${esc(capa)}')"`:''}>${vid||(capa?'':sv(IC.midia))}</div><div><small>${esc(pubCat)}</small><b>${esc($('pTitulo').value.trim()||'Título da publicação')}</b><span>${dataLonga($('pData').value||hojeISO())}${pubDest?' · Destaque':''}</span></div></div>`;}
-// as fotos pequenas: tocada, uma foto vira a capa; o x tira a foto
+  // a capa da lista do site é o primeiro item: a foto (com o recorte) ou o vídeo, inteiro. A capa só é refeita quando muda
+  const k=String(m&&m.recorte);
+  if(!box.querySelector('.pv')||box._m!==m||box._k!==k){box._m=m;box._k=k;
+    const vid=m&&(m.video||m.arquivo)?capaVideo(m.video||{dur:m.dur},m.capa||(m.video&&VIDEO_LOCAL[m.video.id])):'',capa=m&&!vid?srcFotoPub(m):'';
+    box.innerHTML=`<div class="pv"><div class="pv-f">${vid||(capa?imgPub(capa,m.recorte):sv(IC.midia))}</div><div><small></small><b></b><span></span></div></div>`;}
+  const t=box.querySelector('.pv>div:last-child').children;
+  t[0].textContent=pubCat;t[1].textContent=$('pTitulo').value.trim()||'Título da publicação';t[2].textContent=dataLonga($('pData').value||hojeISO())+(pubDest?' · Destaque':'');}
+// as fotos pequenas: tocada, uma foto vira a capa; o x tira a foto; o botão do canto ajusta o recorte (dourado: ajustado à mão). A foto
+// aparece com o recorte do site (o automático ou o escolhido)
 function pintarFotosPub(){
   const b=$('pFotos');if(!b)return;
   b.innerHTML=pubFotos.map((f,i)=>{
-    const vid=f.video||f.arquivo?capaVideo(f.video||{dur:f.dur},f.capa||(f.video&&VIDEO_LOCAL[f.video.id])):'',nome=vid?'Vídeo':'Foto';
-    return `<div class="ed-f${i?'':' capa'}${vid?' vid':''}" data-i="${i}"${vid?'':` style="background-image:url('${esc(srcFotoPub(f))}')"`}${i?` role="button" tabindex="0" title="Fazer a capa" aria-label="${nome} ${i+1}: fazer a capa" onclick="capaPub(${i})" onkeydown="if(event.key==='Enter')capaPub(${i})"`:''}>${vid}${i?'':'<em>Capa</em>'}<button type="button" class="x" data-x aria-label="Tirar ${vid?'o vídeo':'a foto'}" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`;}).join('')
+    const vid=f.video||f.arquivo?capaVideo(f.video||{dur:f.dur},f.capa||(f.video&&VIDEO_LOCAL[f.video.id])):'',nome=vid?'Vídeo':'Foto',rc=!vid&&Array.isArray(f.recorte);
+    return `<div class="ed-f${i?'':' capa'}${vid?' vid':''}" data-i="${i}"${i?` role="button" tabindex="0" title="Fazer a capa" aria-label="${nome} ${i+1}: fazer a capa" onclick="capaPub(${i})" onkeydown="if(event.key==='Enter')capaPub(${i})"`:''}>${vid||imgPub(srcFotoPub(f),f.recorte)}${i?'':'<em>Capa</em>'}${vid?'':`<button type="button" class="rc${rc?' on':''}" data-x title="${rc?'Recorte ajustado':'Ajustar o recorte'}" aria-label="Ajustar o recorte da foto ${i+1}${rc?' (ajustado)':''}" onclick="event.stopPropagation();abrirRecorte(${i})">${sv(IC.recorte,'sm')}</button>`}<button type="button" class="x" data-x aria-label="Tirar ${vid?'o vídeo':'a foto'}" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`;}).join('')
     +(pubFotos.length<MAX_FOTOS_PUB?`<label class="ed-mais" for="pFoto">${sv(IC.midia)}<span>Fazer Upload</span></label>`:'');
   prevPub();
 }
@@ -2639,6 +2705,141 @@ function vigiarVideos(){
 // arrastar uma foto muda a ordem (fotos.js), e a primeira é a capa
 function moverFotoPub(de,para){pubFotos.splice(para,0,pubFotos.splice(de,1)[0]);pintarFotosPub();}
 function tirarFotoPub(i){pubFotos.splice(i,1);pintarFotosPub();}
+/* o ajuste do recorte (pedido do Luiz, 09/12/2026: o mural cortava as cabeças numa tela menor, e ele pediu "uma opção de ajuste do recorte
+   na edição"). O botão do canto de cada foto abre a foto inteira com o quadro do computador por cima (16:10, o do site): arrastar o quadro,
+   tocar num ponto da foto ou usar as setas do teclado escolhe o que aparece, e ao lado fica como sai no computador e no celular (4:3). A foto
+   guarda o ponto que fica no meio do quadro (recorte: [x, y], de 0 a 1), e o site põe esse ponto no meio de qualquer quadro (fotos.js,
+   peloRecorte). Vale no site quando a publicação é salva; "Voltar ao automático" tira o recorte */
+const RC_PC=16/10,RC_CEL=4/3;
+let RC=null;
+// o lado em que o quadro do computador anda na foto (y: a foto é mais alta que o quadro; x: mais larga) e a parte da foto que ele mostra
+const rcGeo=ai=>Math.abs(ai-RC_PC)<.01?{eixo:null,fr:1}:ai<RC_PC?{eixo:'y',fr:ai/RC_PC}:{eixo:'x',fr:RC_PC/ai};
+// o meio do quadro a partir de uma posição ("50% 31.2%"), no lado em que a foto anda naquele quadro
+function meioDaPos(pos,ai,ac){
+  if(Math.abs(ai-ac)<.01)return {};
+  const [px,py]=String(pos).split(' ').map(parseFloat);
+  if(ai<ac){const fr=ai/ac;return {y:(py||0)/100*(1-fr)+fr/2};}
+  const fr=ac/ai;return {x:(px||0)/100*(1-fr)+fr/2};
+}
+const tamanhoFoto=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i.naturalWidth&&i.naturalHeight?{w:i.naturalWidth,h:i.naturalHeight}:null);i.onerror=()=>ok(null);i.src=src;});
+async function abrirRecorte(i){
+  const f=pubFotos[i];if(!f||f.video||f.arquivo||RC||abrirRecorte.vai||!window.recorteAutomatico)return;
+  abrirRecorte.vai=true;
+  try{
+    const src=srcFotoPub(f),dim=await tamanhoFoto(src);
+    if(!dim){toast('Não deu para abrir a foto');return;}
+    const ai=dim.w/dim.h,[pc,cel]=await Promise.all([recorteAutomatico(src,1600,1000),recorteAutomatico(src,1200,900)]);
+    // o automático: o lado que anda no computador vem do computador; o outro, do celular (uma foto deitada pode andar de lado no celular)
+    const a=meioDaPos(pc,ai,RC_PC),b=meioDaPos(cel,ai,RC_CEL),auto=[a.x!=null?a.x:b.x!=null?b.x:.5,a.y!=null?a.y:b.y!=null?b.y:.5];
+    const man=Array.isArray(f.recorte);
+    RC={i,src,ai,geo:rcGeo(ai),auto,autoPos:{pc,cel},manual:man,mexeu:false,foco:man?f.recorte.slice():auto.slice()};
+    montarRecorte();
+  }finally{abrirRecorte.vai=false;}
+}
+function montarRecorte(){
+  const g=RC.geo,v=document.createElement('div');
+  v.id='rcVeu';v.className='rc-veu';
+  v.innerHTML=`<div class="rc-p" id="rcP" role="dialog" aria-modal="true" aria-labelledby="rcTit">
+    <div class="tf-cab"><div class="rc-tit"><div class="kk" id="rcTit">Ajustar o recorte</div><span class="rc-st" id="rcSt"></span></div><button type="button" class="xc" aria-label="Fechar" onclick="fecharRecorte()">${sv(IC.x,'sm')}</button></div>
+    <div class="rc-g">
+     <div class="rc-palco" id="rcPalco"><div class="rc-foto" id="rcFoto"><img src="${esc(RC.src)}" alt="" draggable="false">
+      <div class="rc-jan" id="rcJan" tabindex="0" role="slider" aria-label="Parte da foto que aparece no site"${g.eixo?` aria-orientation="${g.eixo==='y'?'vertical':'horizontal'}" aria-valuemin="0" aria-valuemax="100"`:' aria-disabled="true"'}><span class="rc-dica" id="rcDica">${g.eixo?sv(g.eixo==='y'?IC.moveV:IC.moveH,'sm')+'Arraste':'A foto cabe inteira'}</span></div></div></div>
+     <div class="rc-lado">
+      <div class="cp"><span>No computador</span><div class="rc-q pc"><img src="${esc(RC.src)}" alt=""></div></div>
+      <div class="cp"><span>No celular</span><div class="rc-q cel"><img src="${esc(RC.src)}" alt=""></div></div>
+     </div>
+    </div>
+    <div class="cm-b rc-b"><button type="button" class="bt" onclick="aplicarRecorte()">Pronto</button><button type="button" class="bto" onclick="fecharRecorte()">Cancelar</button><button type="button" class="rc-auto" id="rcAuto" onclick="voltarRecorteAuto()">${sv(IC.volta,'sm')}Voltar ao automático</button></div>
+   </div>`;
+  // tocar fora fecha sem mudar nada; a roda do mouse não rola a página de trás
+  v.addEventListener('pointerdown',e=>{if(e.target===v)fecharRecorte();});
+  v.addEventListener('wheel',e=>{const p=$('rcP');if(!p||!p.contains(e.target)||p.scrollHeight<=p.clientHeight+1)e.preventDefault();},{passive:false});
+  // o Tab fica dentro da janela
+  v.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const l=[...v.querySelectorAll('button,[tabindex="0"]')].filter(x=>x.tabIndex>=0&&x.offsetParent);if(!l.length)return;
+    const a=l[0],z=l[l.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
+  document.body.appendChild(v);
+  const fo=$('rcFoto'),j=$('rcJan');
+  fo.addEventListener('pointerdown',rcPega);fo.addEventListener('pointermove',rcArrasta);fo.addEventListener('pointerup',rcSolta);fo.addEventListener('pointercancel',rcSolta);
+  j.addEventListener('keydown',rcTecla);
+  rcTamanho();pintarRC();
+  requestAnimationFrame(()=>j.focus({preventScroll:true}));
+}
+// a foto inteira no maior tamanho que cabe (no computador, até 60% da altura da tela; no celular, 44%)
+function rcTamanho(){
+  const pa=$('rcPalco'),fo=$('rcFoto');if(!RC||!pa||!fo)return;
+  const cs=getComputedStyle(pa),W=pa.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=Math.min(innerHeight*(innerWidth<=760?.44:.6),560);
+  let w=H*RC.ai,h=H;if(w>W){w=W;h=W/RC.ai;}
+  fo.style.width=Math.round(w)+'px';fo.style.height=Math.round(h)+'px';
+}
+addEventListener('resize',()=>{if(RC)rcTamanho();});
+const rcK=()=>RC.geo.eixo==='y'?1:0;
+// onde o quadro começa na foto, no lado que anda
+const rcIni=()=>{const g=RC.geo;return g.eixo?Math.max(0,Math.min(1-g.fr,RC.foco[rcK()]-g.fr/2)):0;};
+// o meio do quadro num ponto do lado que anda, sem o quadro passar da foto
+function rcPor(c){const g=RC.geo,k=rcK();RC.foco[k]=Math.max(g.fr/2,Math.min(1-g.fr/2,c));RC.mexeu=true;pintarRC();}
+function rcPega(e){
+  if(!RC||!RC.geo.eixo||e.button>0)return;
+  const fo=e.currentTarget,r=fo.getBoundingClientRect(),g=RC.geo,k=rcK(),pos=k?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,ini=rcIni();
+  if(pos<ini||pos>ini+g.fr)rcPor(pos);   // tocar fora do quadro leva o meio dele até ali
+  RC.d={id:e.pointerId,p0:k?e.clientY:e.clientX,f0:RC.foco[k],tam:k?r.height:r.width};
+  try{fo.setPointerCapture(e.pointerId);}catch(_){}
+  fo.classList.add('arrasta');$('rcP').classList.add('arrasta');e.preventDefault();
+}
+// o quadro só anda depois de o dedo ou o mouse andarem uns pixels (um toque parado não vira ajuste)
+function rcArrasta(e){if(!RC||!RC.d||e.pointerId!==RC.d.id)return;const p=rcK()?e.clientY:e.clientX;if(!RC.d.vivo){if(Math.abs(p-RC.d.p0)<3)return;RC.d.vivo=true;}rcPor(RC.d.f0+(p-RC.d.p0)/RC.d.tam);}
+function rcSolta(e){if(!RC||!RC.d||e.pointerId!==RC.d.id)return;RC.d=null;const fo=$('rcFoto'),p=$('rcP');if(fo)fo.classList.remove('arrasta');if(p)p.classList.remove('arrasta');}
+// pelo teclado: as setas andam um pouco (com Shift, mais), Page Up e Page Down andam mais, Home e End vão às pontas; Enter conclui
+function rcTecla(e){
+  if(!RC)return;
+  if(e.key==='Enter'){e.preventDefault();aplicarRecorte();return;}
+  const g=RC.geo;if(!g.eixo)return;
+  const passo=(1-g.fr)*(e.shiftKey?.1:.02),m={ArrowDown:passo,ArrowRight:passo,ArrowUp:-passo,ArrowLeft:-passo,PageDown:(1-g.fr)*.1,PageUp:-(1-g.fr)*.1}[e.key];
+  if(m!=null){e.preventDefault();rcPor(RC.foco[rcK()]+m);}
+  else if(e.key==='Home'){e.preventDefault();rcPor(0);}
+  else if(e.key==='End'){e.preventDefault();rcPor(1);}
+}
+function pintarRC(){
+  const j=$('rcJan');if(!RC||!j)return;
+  const g=RC.geo,s=rcIni(),man=RC.manual||RC.mexeu;
+  j.style.cssText=g.eixo==='y'?`left:0;width:100%;top:${s*100}%;height:${g.fr*100}%`:g.eixo==='x'?`top:0;height:100%;left:${s*100}%;width:${g.fr*100}%`:'inset:0';
+  if(g.eixo){const v=Math.round(s/(1-g.fr)*100);j.setAttribute('aria-valuenow',v);j.setAttribute('aria-valuetext',v===0?(g.eixo==='y'?'No alto da foto':'Na esquerda da foto'):v===100?(g.eixo==='y'?'No pé da foto':'Na direita da foto'):v+'%');}
+  // as prévias: o automático é o que o site faz em cada quadro; o ajustado põe o mesmo ponto no meio dos dois
+  const q=document.querySelectorAll('#rcP .rc-q img');
+  q[0].style.objectPosition=man?posDoRecorte(RC.foco,RC.ai,16,10):RC.autoPos.pc;
+  q[1].style.objectPosition=man?posDoRecorte(RC.foco,RC.ai,4,3):RC.autoPos.cel;
+  const st=$('rcSt');st.textContent=man?'Ajustado à mão':'Automático';st.classList.toggle('on',man);
+  // o "Voltar ao automático" tem o lugar guardado: aparecendo, a janela não muda de altura (no celular, a foto subia embaixo do dedo)
+  const au=$('rcAuto');au.classList.toggle('vazio',!man);au.tabIndex=man?0:-1;
+  if(RC.mexeu)$('rcDica').classList.add('sai');
+}
+function voltarRecorteAuto(){if(!RC)return;RC.manual=false;RC.mexeu=false;RC.foco=RC.auto.slice();pintarRC();const j=$('rcJan');if(j)j.focus({preventScroll:true});}
+// Pronto: a foto do editor fica com o recorte (ou volta ao automático); vale no site quando a publicação é salva
+function aplicarRecorte(){
+  if(!RC)return;
+  const f=pubFotos[RC.i],i=RC.i,man=RC.manual||RC.mexeu;
+  if(f&&srcFotoPub(f)===RC.src){
+    const antes=String(f.recorte);
+    if(man)f.recorte=RC.foco.map(v=>Math.round(v*1000)/1000);else delete f.recorte;
+    if(String(f.recorte)!==antes){fecharRecorte(true);pintarFotosPub();focarRecorte(i);toast(man?'Recorte ajustado. Vale no site depois de salvar':'Recorte automático de volta. Vale no site depois de salvar');return;}
+  }
+  fecharRecorte();
+}
+function fecharRecorte(semFoco){
+  const v=$('rcVeu');if(!v)return;
+  const i=RC?RC.i:null;RC=null;v.removeAttribute('id');
+  if(reduz())v.remove();else{v.classList.add('sai');setTimeout(()=>v.remove(),190);}
+  if(!semFoco&&i!=null)focarRecorte(i);
+}
+const focarRecorte=i=>{const b=document.querySelector(`#pFotos .ed-f[data-i="${i}"] .rc`);if(b)b.focus({preventScroll:true});};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RC){e.preventDefault();fecharRecorte();}});
+// os rostos que o robô achou nas fotos (fotos-publicacoes/rostos.json, o mesmo do site): o recorte automático daqui fica igual ao do site
+let ROSTOS={},rostosPedidos=false;
+window.rostosDe=src=>{if(!src||/^(data|blob):/.test(src))return null;try{return ROSTOS[decodeURI(new URL(src,location.href).pathname).replace(/^\//,'')]||null;}catch(e){return null;}};
+async function carregarRostos(){
+  if(rostosPedidos)return;rostosPedidos=true;
+  try{const r=await fetch('/fotos-publicacoes/rostos.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();
+    if(j&&typeof j==='object'&&!Array.isArray(j)){ROSTOS=j;if(window.enquadrarTodas)enquadrarTodas();}}catch(e){rostosPedidos=false;}
+}
 // a foto sobe diminuída (no máximo 1600 px no lado maior, em webp): cabe no envio e o site carrega rápido. De arquivo ou de outra foto já lida
 async function reduzirFoto(fonte,max,q){
   const url=typeof fonte==='string'?fonte:URL.createObjectURL(fonte);
@@ -2693,7 +2894,7 @@ async function salvarPub(){
     for(const [k,f] of novos.entries())if(!f.subido)f.subido=await subirVideoPub(bt,f,k+1,novos.length);
     bt.textContent='Salvando…';
     // a gravação manda tudo na ordem: as fotos (a marca da que subiu, a nova ou a que já está no site) e os vídeos (o novo ou o que já está)
-    const r=await jsonPost('/api/publicacoes?path=publicacoes',{acao:'salvar',pub,midia:pubFotos.map(f=>f.arquivo?{video:f.subido}:f.video?{video:{id:f.video.id}}:f.blob?{blob:f.blob,ext:f.ext}:f.nova?{nova:f.nova}:{caminho:f.caminho})});
+    const r=await jsonPost('/api/publicacoes?path=publicacoes',{acao:'salvar',pub,midia:pubFotos.map(f=>f.arquivo?{video:f.subido}:f.video?{video:{id:f.video.id}}:{...(f.blob?{blob:f.blob,ext:f.ext}:f.nova?{nova:f.nova}:{caminho:f.caminho}),recorte:f.recorte})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.erro||('erro '+r.status));
     // as fotos novas aparecem daqui até o site ser publicado de novo, e a capa de cada vídeo novo até o robô terminar

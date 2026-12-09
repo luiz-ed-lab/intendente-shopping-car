@@ -632,8 +632,9 @@ button.fp{border:1px solid transparent;cursor:pointer}
 .pb-dest{min-width:0}
 .pb-midia{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .pb-midia.mais{grid-template-columns:minmax(0,1fr) clamp(76px,6vw,104px)}
-/* a foto mostra bem mais que antes e anda até a melhor parte dela (enquadrar, em fotos.js) */
-.pb-foto{position:relative;margin:0;width:100%;aspect-ratio:16/10;max-height:58vh;border-radius:18px}
+/* a foto mostra bem mais que antes e anda até a melhor parte dela (enquadrar, em fotos.js). O quadro fica sempre em 16:10 (pedido do
+   Luiz, 09/12/2026, a opção C: limitado à altura da tela, ele encolhia no notebook e cortava as cabeças); no celular, 4:3 */
+.pb-foto{position:relative;margin:0;width:100%;aspect-ratio:16/10;border-radius:18px}
 .pb-foto[role]{cursor:zoom-in}
 .pb-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pb-foto img.nova{opacity:0;transition:opacity .35s ease}
@@ -721,7 +722,6 @@ span.vcapa.vc-peq>.vc-play svg{margin-left:1px}
 @media (max-width:1100px){
   .pb-top,.pb-grid{grid-template-columns:minmax(0,1fr);row-gap:22px}
   .pb-grid{row-gap:36px}
-  .pb-foto{max-height:none}
 }
 @media (max-width:760px){
   /* a chamada e o título no meio; os filtros em duas linhas, da largura da página */
@@ -2134,12 +2134,16 @@ function intercalar(lista){const g={};lista.forEach(v=>(g[v.loja]=g[v.loja]||[])
 let PUBS=[];   // as publicações (publicacoes.json, que o painel grava)
 // a publicação com algum vídeo ainda sendo preparado pelo robô (os pedaços em "partes") fica fora do site até ele terminar (uns dois minutos)
 function videoEmPreparo(x){return (Array.isArray(x.midia)&&x.midia.some(m=>m&&m.video&&m.video.partes))||!!(x.video&&x.video.partes);}
-const usarPubs=pj=>{if(Array.isArray(pj))PUBS=pj.filter(x=>x&&x.id&&x.titulo&&!videoEmPreparo(x));};
+const usarPubs=pj=>{if(Array.isArray(pj)){PUBS=pj.filter(x=>x&&x.id&&x.titulo&&!videoEmPreparo(x));if(window.enquadrarTodas)enquadrarTodas();}};   // um recorte novo vale também nas fotos que já estão na tela
 // os rostos nas fotos das publicações (fotos-publicacoes/rostos.json): o robô do GitHub acha logo depois de cada postagem (.github/rostos.py,
 // pedido do Luiz, 23/11/2026), e o enquadrar (fotos.js) põe as pessoas no quadro. Foto sem rosto achado fica com o recorte de antes
 let ROSTOS={};
 const usarRostos=j=>{if(j&&typeof j==='object'&&!Array.isArray(j)){ROSTOS=j;if(window.enquadrarTodas)enquadrarTodas();}};
-window.rostosDe=src=>{try{return ROSTOS[decodeURI(new URL(src,location.href).pathname).replace(/^\//,'')]||null;}catch(e){return null;}};
+const caminhoFoto=src=>{try{return decodeURI(new URL(src,location.href).pathname).replace(/^\//,'');}catch(e){return '';}};
+window.rostosDe=src=>ROSTOS[caminhoFoto(src)]||null;
+// o recorte que a Aceima escolheu à mão no editor do Mural (pedido do Luiz, 09/12/2026): a publicação guarda, por foto, o ponto que fica
+// no meio do quadro ("recortes"), e ele passa na frente dos rostos (fotos.js)
+window.recorteDe=src=>{const c=caminhoFoto(src);if(!c)return null;for(const p of PUBS){const r=p.recortes&&p.recortes[c];if(r)return r;}return null;};
 const usarLojas=rl=>{if(Array.isArray(rl)&&rl.length)LJ=rl.filter(l=>l.ativa!==false);};
 // credenciados: a nota no Google e a logo que o robô leu no site de cada um. Os cadastrados pelo painel (pedido do Luiz, 21/10/2026)
 // entram aqui, com o ramo, a descrição e os contatos que o robô leu ou a Aceima escreveu. Lendo de novo, eles vêm todos de novo: o excluído sai
