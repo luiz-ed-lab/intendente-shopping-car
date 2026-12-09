@@ -720,18 +720,17 @@ button.row:hover .row-tx b{color:var(--gold)}
 .pr-f .vcapa .vc-st .vc-gira,.pv-f .vcapa .vc-st .vc-gira,.ed-f .vcapa .vc-st .vc-gira{display:none}
 .pv-f{position:relative;overflow:hidden}
 /* no editor, o vídeo é mais um quadro entre as fotos (pedido do Luiz, 01/12/2026), com a capa inteira; a etiqueta Capa e o x ficam por cima */
-.ed-f.vid{overflow:hidden;background:var(--navy)}
+.ed-f.vid{overflow:hidden;background:var(--navy);cursor:grab}
 .ed-f em,.ed-f .x{z-index:2}
-/* o ajuste do recorte (pedido do Luiz, 09/12/2026): a foto do editor aparece com o recorte do site, e o botão do canto abre o ajuste
-   (dourado: ajustado à mão). A prévia também mostra a capa com o recorte */
+/* o ajuste do recorte (pedido do Luiz, 09/12/2026): a foto do editor aparece com o recorte do site, e tocar nela ou no botão do canto
+   abre o ajuste. O botão fica sempre à mostra (escondido até o mouse passar, o Luiz não achou) e dourado quando a foto foi ajustada à
+   mão; com o mouse na foto, ele acende. A prévia também mostra a capa com o recorte */
 .ed-f>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}
-.ed-f .rc{position:absolute;top:5px;left:5px;z-index:2;width:24px;height:24px;border-radius:50%;background:rgba(0,9,26,.78);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s,color .2s}
+.ed-f .rc{position:absolute;top:5px;left:5px;z-index:2;width:24px;height:24px;border-radius:50%;background:rgba(0,9,26,.78);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
 .ed-f .rc .ic{width:13px;height:13px}
-.ed-f .rc:hover{color:var(--gold3)}
-.ed-f .rc.on{opacity:1;background:var(--gold2);color:var(--navy)}
-.ed-f .rc.on:hover{background:var(--gold3);color:var(--navy)}
-.ed-f:hover .rc,.ed-f:focus-within .rc{opacity:1}
-@media (hover:none){.ed-f .rc{opacity:1}}
+.ed-f:hover .rc,.ed-f .rc:hover{color:var(--gold3)}
+.ed-f .rc.on{background:var(--gold2);color:var(--navy)}
+.ed-f:hover .rc.on,.ed-f .rc.on:hover{background:var(--gold3);color:var(--navy)}
 .pv-f>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* a janela do ajuste: a foto inteira com o quadro do computador por cima (o resto escurece) e, ao lado, como sai no computador e no celular */
 .rc-veu{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:24px;background:rgba(0,9,26,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:rcVeu .22s ease both}
@@ -2648,17 +2647,17 @@ function prevPub(){const box=$('pPrev');if(!box)return;const m=pubFotos[0];
     box.innerHTML=`<div class="pv"><div class="pv-f">${vid||(capa?imgPub(capa,m.recorte):sv(IC.midia))}</div><div><small></small><b></b><span></span></div></div>`;}
   const t=box.querySelector('.pv>div:last-child').children;
   t[0].textContent=pubCat;t[1].textContent=$('pTitulo').value.trim()||'Título da publicação';t[2].textContent=dataLonga($('pData').value||hojeISO())+(pubDest?' · Destaque':'');}
-// as fotos pequenas: tocada, uma foto vira a capa; o x tira a foto; o botão do canto ajusta o recorte (dourado: ajustado à mão). A foto
-// aparece com o recorte do site (o automático ou o escolhido)
+// as fotos pequenas: tocar numa foto, ou no botão do canto (sempre à mostra), abre o ajuste do recorte (dourado: ajustado à mão); o x tira
+// a foto. Tocar não faz mais a capa (pedido do Luiz, 09/12/2026: "clicar na foto tá fazendo ela ir pra capa, tira isso"): a capa é a
+// primeira, e muda arrastando. A foto aparece com o recorte do site (o automático ou o escolhido)
 function pintarFotosPub(){
   const b=$('pFotos');if(!b)return;
   b.innerHTML=pubFotos.map((f,i)=>{
-    const vid=f.video||f.arquivo?capaVideo(f.video||{dur:f.dur},f.capa||(f.video&&VIDEO_LOCAL[f.video.id])):'',nome=vid?'Vídeo':'Foto',rc=!vid&&Array.isArray(f.recorte);
-    return `<div class="ed-f${i?'':' capa'}${vid?' vid':''}" data-i="${i}"${i?` role="button" tabindex="0" title="Fazer a capa" aria-label="${nome} ${i+1}: fazer a capa" onclick="capaPub(${i})" onkeydown="if(event.key==='Enter')capaPub(${i})"`:''}>${vid||imgPub(srcFotoPub(f),f.recorte)}${i?'':'<em>Capa</em>'}${vid?'':`<button type="button" class="rc${rc?' on':''}" data-x title="${rc?'Recorte ajustado':'Ajustar o recorte'}" aria-label="Ajustar o recorte da foto ${i+1}${rc?' (ajustado)':''}" onclick="event.stopPropagation();abrirRecorte(${i})">${sv(IC.recorte,'sm')}</button>`}<button type="button" class="x" data-x aria-label="Tirar ${vid?'o vídeo':'a foto'}" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`;}).join('')
+    const vid=f.video||f.arquivo?capaVideo(f.video||{dur:f.dur},f.capa||(f.video&&VIDEO_LOCAL[f.video.id])):'',rc=!vid&&Array.isArray(f.recorte);
+    return `<div class="ed-f${i?'':' capa'}${vid?' vid':''}" data-i="${i}"${vid?'':` title="Ajustar o recorte" onclick="abrirRecorte(${i})"`}>${vid||imgPub(srcFotoPub(f),f.recorte)}${i?'':'<em>Capa</em>'}${vid?'':`<button type="button" class="rc${rc?' on':''}" data-x title="${rc?'Recorte ajustado':'Ajustar o recorte'}" aria-label="Ajustar o recorte da foto ${i+1}${rc?' (ajustado)':''}" onclick="event.stopPropagation();abrirRecorte(${i})">${sv(IC.recorte,'sm')}</button>`}<button type="button" class="x" data-x aria-label="Tirar ${vid?'o vídeo':'a foto'}" onclick="event.stopPropagation();tirarFotoPub(${i})">${sv(IC.x,'sm')}</button></div>`;}).join('')
     +(pubFotos.length<MAX_FOTOS_PUB?`<label class="ed-mais" for="pFoto">${sv(IC.midia)}<span>Fazer Upload</span></label>`:'');
   prevPub();
 }
-function capaPub(i){const [f]=pubFotos.splice(i,1);pubFotos.unshift(f);pintarFotosPub();}
 function lerInfoVideo(f){return new Promise(ok=>{
   const u=URL.createObjectURL(f),v=document.createElement('video');let fim=false;
   const acaba=r=>{if(fim)return;fim=true;clearTimeout(t);URL.revokeObjectURL(u);v.removeAttribute('src');try{v.load();}catch(e){}ok(r);};
