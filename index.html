@@ -30,7 +30,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Aceima","alternateName":["A Intendente","Associação dos Comerciantes da Estrada Intendente Magalhães e Adjacências"],"url":"https://aintendente.com.br/","logo":"https://aintendente.com.br/marca-nova/icone-192.png","telephone":"+55 21 3283-6600","address":{"@type":"PostalAddress","streetAddress":"Estrada Intendente Magalhães, 830, Vila Valqueire","addressLocality":"Rio de Janeiro","addressRegion":"RJ","addressCountry":"BR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Aceima","alternateName":["A Intendente","Associação dos Comerciantes da Estrada Intendente Magalhães e Adjacências"],"url":"https://aintendente.com.br/","logo":"https://aintendente.com.br/marca-nova/icone-192.png","telephone":"+55 21 3238-6600","address":{"@type":"PostalAddress","streetAddress":"Estrada Intendente Magalhães, 830, Vila Valqueire","addressLocality":"Rio de Janeiro","addressRegion":"RJ","addressCountry":"BR"}}</script>
 <!--/meta-->
 <!-- as letras ficam no próprio site (01/11/2026): nenhum pedido ao Google, nem o endereço de quem visita -->
 <link rel="preload" href="/fontes/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -2317,7 +2317,7 @@ function fecharMenu(){const n=document.getElementById('nav');menuAberto=false;n.
 const rodape=()=>`<footer class="rod"><div class="wrap">
   ${logo()}>
   <nav>${PAGINAS.slice(1).map(p=>`<a href="${hr(p[0])}">${p[1]}</a>`).join('')}<a href="${hr('servicos')}">${T('rodape.servicos','Serviços e Parceiros')}</a><a href="${hrRepasse()}" data-fora>${T('rodape.repasse','Repasse')}</a><a href="${HASH?'painel.html':'/painel'}" data-fora>${T('rodape.painel','Painel')}</a></nav>
-  <div>${T('rodape.endereco','Estrada Intendente Magalhães, 830 · Vila Valqueire · Rio de Janeiro')}<br>${T('rodape.telefone','(21) 3283-6600')} · <a href="https://wa.me/${WA_ACEIMA}" target="_blank" style="color:#B9C6DA">WhatsApp (21) 99104-1424</a> · © ${new Date().getFullYear()} Aceima · aintendente.com.br</div>
+  <div>${T('rodape.endereco','Estrada Intendente Magalhães, 830 · Vila Valqueire · Rio de Janeiro')}<br>${T('rodape.telefone','(21) 3238-6600')} · <a href="https://wa.me/${WA_ACEIMA}" target="_blank" style="color:#B9C6DA">WhatsApp (21) 99104-1424</a> · © ${new Date().getFullYear()} Aceima · aintendente.com.br</div>
   <div class="rod-lg"><span>${T('rodape.razao',LEGAL.razao+' · CNPJ '+LEGAL.cnpj)}</span><span><a href="${hr('privacidade')}">${T('rodape.privacidade','Privacidade')}</a> · <a href="${hr('termos')}">${T('rodape.termos','Termos de uso')}</a> · <button type="button" class="rod-ck" onclick="abrirCookies()">${T('rodape.cookies','Cookies')}</button></span></div>
 </div></footer>`;
 
@@ -3917,8 +3917,8 @@ function aceima(){
    </div>
    <div class="ac2-ct-g">
     <div><span>${T('aceima.endereco-rotulo','Endereço')}</span><p>${T('aceima.endereco','Estrada Intendente Magalhães, 830 · Vila Valqueire, RJ')}</p></div>
-    <div><span>${T('aceima.telefones-rotulo','Telefones')}</span><p>${T('aceima.telefones','(21) 3283-6600 · (21) 99104-1424')}</p></div>
-    <div><span>${T('aceima.atendimento-rotulo','Atendimento')}</span><p>${T('aceima.atendimento','Segunda a sexta, das 9h às 18h')}</p></div>
+    <div><span>${T('aceima.telefones-rotulo','Telefones')}</span><p>${T('aceima.telefones','(21) 3238-6600 · (21) 99104-1424')}</p></div>
+    <div><span>${T('aceima.atendimento-rotulo','Atendimento')}</span><p>${T('aceima.atendimento','Segunda a sexta, das 9h às 17h')}</p></div>
    </div>
   </div>
  </section>
@@ -4003,9 +4003,9 @@ function associar(){
   <div class="as2-foto"><img src="fotos-aceima/presidente.webp" alt="Presidente da Aceima"></div>
  </section>
  <div class="wrap as2-ctt">
-  <span>${ic(ICO_TEL,22)}${T('aceima.telefones','(21) 3283-6600 · (21) 99104-1424')}</span>
+  <span>${ic(ICO_TEL,22)}${T('aceima.telefones','(21) 3238-6600 · (21) 99104-1424')}</span>
   <span>${ic(ICO_PINO,22)}${T('aceima.endereco','Estrada Intendente Magalhães, 830 · Vila Valqueire, RJ')}</span>
-  <span>${ic(ICO_HORA,22)}${T('aceima.atendimento','Segunda a sexta, das 9h às 18h')}</span>
+  <span>${ic(ICO_HORA,22)}${T('aceima.atendimento','Segunda a sexta, das 9h às 17h')}</span>
  </div>
  <section class="as2-s cz">
   <div class="wrap">
@@ -4052,8 +4052,8 @@ function associar(){
    ${avisoDados('associar.aviso-dados','Seus dados vão só para a Aceima.')}
    <div class="vp-ct-i">
     <div class="vp-ct-e"><span>${T('aceima.endereco-rotulo','Endereço')}</span><p>${T('aceima.endereco','Estrada Intendente Magalhães, 830 · Vila Valqueire, RJ')}</p></div>
-    <div><span>${T('aceima.telefones-rotulo','Telefones')}</span><p>${T('aceima.telefones','(21) 3283-6600 · (21) 99104-1424')}</p></div>
-    <div><span>${T('aceima.atendimento-rotulo','Atendimento')}</span><p>${T('aceima.atendimento','Segunda a sexta, das 9h às 18h')}</p></div>
+    <div><span>${T('aceima.telefones-rotulo','Telefones')}</span><p>${T('aceima.telefones','(21) 3238-6600 · (21) 99104-1424')}</p></div>
+    <div><span>${T('aceima.atendimento-rotulo','Atendimento')}</span><p>${T('aceima.atendimento','Segunda a sexta, das 9h às 17h')}</p></div>
     <div class="ct-b">
      <a class="btno" href="https://wa.me/${WA_ACEIMA}?text=${encodeURIComponent('Olá! Quero saber como me associar à Aceima.')}" target="_blank" rel="noopener">${T('aceima.botao-whatsapp','WhatsApp')}${sd}</a>
      <a class="btno" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Estrada Intendente Magalhães, 830, Vila Valqueire, Rio de Janeiro')}" target="_blank" rel="noopener">${T('aceima.botao-mapa','Como chegar')}${sd}</a>
